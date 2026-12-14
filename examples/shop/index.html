@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<title>User Lab Shop</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 16px/1.4 system-ui, -apple-system, sans-serif; color: #111827; background: #f8fafc; }
+.shell { max-width: 390px; margin: 0 auto; padding: 16px; }
+header, .card, .field, ul { display: grid; gap: 10px; }
+header { margin-bottom: 16px; }
+h1, h2 { margin: 0; font-size: 1.1rem; } h1 { font-size: 1.25rem; }
+nav, .row { display: flex; align-items: center; gap: 8px; } .row > button { flex: 1; }
+.card { background: #fff; border: 1px solid #d1d5db; border-radius: 10px; padding: 16px; gap: 12px; }
+.field { gap: 4px; } label { font-weight: 600; font-size: 0.95rem; }
+select, input, button { font: inherit; min-height: 44px; border-radius: 8px; }
+select, input { padding: 8px 10px; border: 1px solid #9ca3af; background: #fff; color: #111827; width: 100%; }
+button { padding: 8px 14px; border: 1px solid #111827; background: #fff; color: #111827; font-weight: 600; cursor: pointer; }
+button.primary { background: #111827; color: #fff; } button[aria-current="page"] { background: #e5e7eb; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+.pill { margin-left: auto; font-size: 0.9rem; font-weight: 600; padding: 6px 10px; border-radius: 999px; background: #e5e7eb; }
+ul { margin: 0; padding: 0; list-style: none; gap: 8px; }
+li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; }
+.msg { margin: 0; min-height: 1.4em; font-size: 0.95rem; color: #1f2937; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <p id="loading" role="status" aria-live="polite">Loading shop…</p>
+  <div id="app" hidden>
+    <header>
+      <h1>User Lab Shop</h1>
+      <nav aria-label="Shop navigation">
+        <button type="button" id="tab-shop">Shop</button>
+        <button type="button" id="tab-cart">Cart</button>
+        <span id="count" class="pill" role="status" aria-live="polite">Items: 0</span>
+      </nav>
+    </header>
+    <main id="main" data-state="shop">
+      <section id="view-shop" class="card" aria-labelledby="h-shop">
+        <h2 id="h-shop">Catalog</h2>
+        <div class="field"><label for="item">Item</label><select id="item"><option value="tote">Canvas Tote — $24</option><option value="mug">Ceramic Mug — $16</option><option value="book">Field Notebook — $12</option></select></div>
+        <div class="field"><label for="qty">Quantity</label><input id="qty" type="number" min="1" max="9" value="1"></div>
+        <button type="button" id="add" class="primary">Add</button>
+        <p id="status" class="msg" role="status" aria-live="polite"></p>
+      </section>
+      <section id="view-cart" class="card" aria-labelledby="h-cart" hidden>
+        <h2 id="h-cart">Your cart</h2>
+        <ul id="list" aria-label="Cart items"></ul>
+        <p id="summary" class="msg" role="status" aria-live="polite"></p>
+        <div class="row"><button type="button" id="clear">Clear cart</button><button type="button" id="checkout" class="primary">Checkout</button></div>
+      </section>
+      <section id="view-done" class="card" aria-labelledby="h-done" hidden>
+        <h2 id="h-done">Order complete</h2>
+        <p id="receipt" class="msg" role="status" aria-live="polite"></p>
+        <button type="button" id="again" class="primary">Continue shopping</button>
+      </section>
+    </main>
+  </div>
+</div>
+<script>
+(() => {
+  const KEY = 'userlab.shop.cart.v1', $ = (id) => document.getElementById(id);
+  const ITEMS = { tote: ['Canvas Tote', 24], mug: ['Ceramic Mug', 16], book: ['Field Notebook', 12] };
+  const fault = new URLSearchParams(location.search).get('fault') || '';
+  let state = 'shop', cart = [], lastOrder = '';
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]').filter((x) => ITEMS[x?.id] && Number.isInteger(x.qty) && x.qty > 0); } catch { return []; } };
+  const save = () => { try { fault === 'lost' ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, JSON.stringify(cart)); } catch {} };
+  const totals = () => cart.reduce((a, x) => [a[0] + x.qty, a[1] + x.qty * ITEMS[x.id][1]], [0, 0]);
+  const render = () => {
+    const [n, sum] = totals();
+    $('main').dataset.state = state;
+    $('count').textContent = `Items: ${n}`;
+    ['shop', 'cart'].forEach((v) => $(`tab-${v}`).setAttribute('aria-current', state === v ? 'page' : 'false'));
+    ['shop', 'cart', 'done'].forEach((v) => { $(`view-${v}`).hidden = state !== v; });
+    $('list').replaceChildren(...cart.map((x) => {
+      const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
+      a.textContent = `${x.qty} × ${ITEMS[x.id][0]}`; b.textContent = `$${x.qty * ITEMS[x.id][1]}`; li.append(a, b); return li;
+    }));
+    $('summary').textContent = n ? `Items: ${n} · Total: $${sum}` : 'Your cart is empty.';
+    $('clear').disabled = $('checkout').disabled = n === 0;
+    $('receipt').textContent = lastOrder;
+  };
+  const go = (s) => () => { state = s; render(); };
+  $('tab-shop').onclick = $('again').onclick = go('shop');
+  $('tab-cart').onclick = go('cart');
+  $('clear').onclick = () => { cart = []; save(); $('status').textContent = ''; render(); };
+  $('add').onclick = () => {
+    if (fault === 'dead') return;
+    const id = $('item').value, qty = Math.max(1, Math.min(9, parseInt($('qty').value, 10) || 1));
+    $('qty').value = String(qty);
+    const hit = cart.find((x) => x.id === id); hit ? hit.qty += qty : cart.push({ id, qty });
+    save(); $('status').textContent = `Added ${qty} × ${ITEMS[id][0]}.`; render();
+  };
+  $('checkout').onclick = () => {
+    if (!cart.length) return;
+    if (fault === 'crash') throw new Error('SHOP_FAULT_CRASH_E01: Checkout failed unexpectedly');
+    const [n, sum] = totals();
+    lastOrder = `Order ORD-1001 · ${n} item${n === 1 ? '' : 's'} · Total $${sum}.`;
+    cart = []; save(); $('status').textContent = ''; state = 'done'; render();
+  };
+  const boot = () => { cart = load(); $('loading').hidden = true; $('app').hidden = false; render(); };
+  fault === 'slow' ? setTimeout(boot, 1200) : boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "name": "@h3ro-dev/user-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Explore web apps, capture evidence, and replay UI tests with Playwright.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node scripts/desk.mjs",
+    "lab": "node cli.mjs",
+    "demo": "node cli.mjs --app examples/retry.json --shots",
+    "browsers": "playwright install chromium firefox webkit",
+    "calibrate": "node scripts/calibrate.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "fast-check": "4.11.0"
+  }
+}

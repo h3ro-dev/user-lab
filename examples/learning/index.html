@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ferry desk</title>
+  <style>
+    :root{color-scheme:light;background:#edf4ef;color:#18362f;font:1rem/1.55 system-ui,sans-serif}
+    body{margin:0;padding:clamp(1rem,6vw,4rem)}
+    main{max-width:31rem;margin:auto;padding:clamp(1.25rem,5vw,2.5rem);background:#fff;border:1px solid #d2e2d9;border-radius:1.5rem}
+    h1{margin:.5rem 0 1.5rem;font-size:clamp(2rem,7vw,3rem);line-height:1.06;letter-spacing:-.06em}
+    .masthead{color:#326550;font-size:.85rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase}
+    label{font-weight:680}
+    input{display:block;width:100%;box-sizing:border-box;margin:.45rem 0 1rem;padding:.7rem .8rem;border:1px solid #8ba89b;border-radius:.5rem;background:#f7fbf8;color:inherit}
+    input,button{font:inherit}
+    button{margin:.15rem .35rem .15rem 0;padding:.65rem .95rem;border:1px solid #205640;border-radius:.5rem;background:#205640;color:white;cursor:pointer}
+    button:disabled{opacity:.7;cursor:default}
+    [role=status]{min-height:1.55rem;padding-top:.25rem}
+    :focus-visible{outline:3px solid #aa5e0b;outline-offset:2px}
+  </style>
+</head>
+<body>
+  <main>
+    <span class="masthead">Harbor Ferry</span>
+    <h1>Reserve a pickup</h1>
+    <label for="note">Pickup note</label>
+    <input id="note" autocomplete="off">
+    <button id="check" type="button">Check times</button>
+    <button id="retry" type="button" hidden>Try again</button>
+    <button id="fares" type="button" hidden>See fares</button>
+    <p role="status" aria-live="polite"></p>
+  </main>
+  <script>
+    const note = document.querySelector('#note');
+    const check = document.querySelector('#check');
+    const retry = document.querySelector('#retry');
+    const fares = document.querySelector('#fares');
+    const status = document.querySelector('[role=status]');
+    const saved = JSON.parse(sessionStorage.getItem('ferry-pickup') || 'null');
+    if (saved) {
+      note.value = saved.note;
+      status.textContent = saved.slot;
+    }
+    let loadingTime;
+    check.addEventListener('click', () => {
+      check.disabled = true;
+      fares.hidden = true;
+      setTimeout(() => {
+        status.textContent = 'Times are temporarily unavailable. Your note is saved here.';
+        retry.hidden = false;
+      }, 240);
+    });
+    retry.addEventListener('click', () => {
+      retry.hidden = true;
+      fares.hidden = false;
+      loadingTime = setTimeout(() => {
+        check.disabled = false;
+        status.textContent = 'Friday at 10 AM';
+        if (new URL(location.href).searchParams.get('broken') === '1') note.value = '';
+        sessionStorage.setItem('ferry-pickup', JSON.stringify({slot:status.textContent, note:note.value}));
+      }, 650);
+    });
+    fares.addEventListener('click', () => {
+      clearTimeout(loadingTime);
+      status.textContent = 'Fares from $4';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+node_modules/
+runs/
+.user-lab/
+test-results/
+playwright-report/
+.env*
+!.env.example
+*.log
+.DS_Store

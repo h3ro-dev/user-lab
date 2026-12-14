@@ -1,0 +1,89 @@
+{
+  "name": "Ferry desk",
+  "root": "learning",
+  "revision": "demo-1",
+  "ready": {
+    "role": "button",
+    "name": "Check times"
+  },
+  "missions": [
+    {
+      "id": "keep-the-note",
+      "title": "Keep a pickup note through an interruption",
+      "goal": "Enter the pickup note, check times, verify the interruption offers a retry, then retry to find the available Friday slot without losing the note.",
+      "allow": [
+        {
+          "role": "textbox",
+          "name": "Pickup note",
+          "op": "fill",
+          "value": "Meet beside the blue sign"
+        },
+        {
+          "role": "button",
+          "name": "Check times",
+          "op": "click"
+        },
+        {
+          "role": "button",
+          "name": "Try again",
+          "op": "click",
+          "before": [
+            {
+              "role": "status",
+              "text": "Times are temporarily unavailable",
+              "readable": true
+            },
+            {
+              "role": "button",
+              "name": "Try again",
+              "hittable": true
+            },
+            {
+              "role": "textbox",
+              "name": "Pickup note",
+              "value": "Meet beside the blue sign"
+            }
+          ],
+          "terminal": true
+        },
+        {
+          "role": "button",
+          "name": "See fares",
+          "op": "click"
+        }
+      ],
+      "required": [
+        {
+          "role": "button",
+          "name": "Try again"
+        }
+      ],
+      "expect": [
+        {
+          "role": "status",
+          "text": "Friday at 10 AM",
+          "readable": true
+        },
+        {
+          "role": "textbox",
+          "name": "Pickup note",
+          "value": "Meet beside the blue sign"
+        }
+      ],
+      "visual": "The available time and the retained pickup note are visible and readable.",
+      "expectAfterReload": [
+        {
+          "role": "status",
+          "text": "Friday at 10 AM",
+          "readable": true
+        },
+        {
+          "role": "textbox",
+          "name": "Pickup note",
+          "value": "Meet beside the blue sign"
+        }
+      ],
+      "timeoutMs": 2500
+    }
+  ]
+}

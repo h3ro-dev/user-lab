@@ -1,0 +1,7 @@
+{
+  "name":"Practice shop with a broken checkout",
+  "revision":"crash",
+  "root":"shop",
+  "path":"/?fault=crash",
+  "ready":{"role":"button","name":"Add"}
+}

@@ -1,0 +1,21 @@
+{
+  "name":"Practice shop",
+  "revision":"1",
+  "root":"shop",
+  "ready":{"role":"button","name":"Add"},
+  "flows":{
+    "order":{
+      "title":"Keep the cart and check out",
+      "steps":[
+        {"do":"click","role":"button","name":"Add"},
+        {"do":"text","selector":"#count","value":"Items: 1","note":"Adding the tote increments the count"},
+        {"do":"reload"},
+        {"do":"text","selector":"#count","value":"Items: 1","note":"The tote survives a reload"},
+        {"do":"click","role":"button","name":"Cart"},
+        {"do":"text","selector":"#summary","value":"Items: 1 · Total: $24"},
+        {"do":"click","role":"button","name":"Checkout"},
+        {"do":"visible","role":"heading","name":"Order complete"}
+      ]
+    }
+  }
+}

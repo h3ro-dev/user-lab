@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>User Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/desk.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><span class="mark" aria-hidden="true"></span>User Lab</div>
+    <nav aria-label="Console"><a href="#configure">Configure</a><a href="#history">Runs</a><a href="https://github.com/h3ro-dev/user-lab" rel="noreferrer">GitHub ↗</a></nav>
+  </header>
+  <main>
+    <div class="heading">
+      <div><p class="label">Browser QA</p><h1>Run a browser test</h1></div>
+      <span class="local"><i aria-hidden="true"></i>Local console</span>
+    </div>
+    <div class="layout">
+      <section class="panel" id="configure" aria-labelledby="configuration">
+        <div class="panel-head"><h2 id="configuration">Configuration</h2><button type="button" id="add-profile" class="plain">Add app</button></div>
+        <form id="run-form">
+          <div class="row">
+            <label for="app">Application<select name="app" id="app" required></select></label>
+            <label for="suite">Test suite<select name="suite" id="suite" required>
+              <option value="learn">Learn a journey</option>
+              <option value="replay">Replay a saved journey</option>
+              <option value="journeys">Run scripted journeys</option>
+              <option value="explore">Explore controls</option>
+              <option value="simulate">Simulate sessions</option>
+              <option value="variants">Vary inputs</option>
+              <option value="readiness">Measure readiness</option>
+              <option value="audit">Check accessibility and layout</option>
+            </select></label>
+          </div>
+          <p id="suite-help" class="muted"></p>
+          <label for="program" id="saved" hidden>Saved journey<select name="program" id="program"></select></label>
+          <div class="row">
+            <fieldset><legend>Viewports</legend>
+              <div class="chips"><label><input type="checkbox" name="device" value="desktop" checked>Desktop</label>
+              <label><input type="checkbox" name="device" value="phone" checked>Phone</label>
+              <label><input type="checkbox" name="device" value="tablet">Tablet</label>
+              <label><input type="checkbox" name="device" value="small">Small</label></div>
+            </fieldset>
+            <fieldset><legend>Browsers</legend>
+              <div class="chips"><label><input type="checkbox" name="browser" value="chromium" checked>Chromium</label>
+              <label><input type="checkbox" name="browser" value="firefox">Firefox</label>
+              <label><input type="checkbox" name="browser" value="webkit">WebKit</label></div>
+            </fieldset>
+          </div>
+          <div class="row compact">
+            <label for="jobs">Workers<input type="number" name="jobs" id="jobs" min="1" max="16" value="4" required></label>
+            <label for="seed">Seed<input type="number" name="seed" id="seed" min="0" max="2147483647" value="42" required></label>
+            <label for="limit" id="budget"><span>Actions per mission</span><input type="number" name="limit" id="limit" min="1" max="24" value="6" required></label>
+          </div>
+          <div class="providers" id="providers">
+            <div class="row">
+              <label for="provider">Exploration<select name="provider" id="provider">
+                <option value="offline">Offline · scripted</option><option value="gemini">Gemini</option>
+                <option value="openai">OpenAI</option><option value="jev">Jev</option>
+              </select></label>
+              <label for="reviewer">Visual review<select name="reviewer" id="reviewer">
+                <option value="off">Off</option><option value="openai">OpenAI</option><option value="jev">Jev</option>
+              </select></label>
+            </div>
+            <label class="consent" id="consent" hidden>
+              <input type="checkbox" name="hosted">
+              Hosted exploration can receive visible control labels and text. Hosted visual review can receive a screenshot. I’m using synthetic data.
+            </label>
+          </div>
+          <div class="form-foot"><label class="shot"><input type="checkbox" name="shots" checked>Capture screenshots</label>
+            <button type="submit" id="start" disabled>Start run <span aria-hidden="true">→</span></button></div>
+          <p id="form-error" class="error" role="alert" hidden></p>
+        </form>
+      </section>
+      <section class="panel monitor" aria-labelledby="monitor-title">
+        <div class="panel-head"><h2 id="monitor-title">Current run</h2><span class="badge" id="run-status" role="status">Idle</span></div>
+        <p id="run-detail" class="muted">Choose a profile and start a run to see updates here.</p>
+        <pre id="log" hidden aria-label="Run output" tabindex="0"></pre>
+        <div class="run-links">
+          <a class="report-link" id="report-link" hidden>Open report <span aria-hidden="true">↗</span></a>
+          <button type="button" id="stop" class="plain" hidden>Stop run</button>
+        </div>
+      </section>
+    </div>
+    <section id="history" class="panel history" aria-labelledby="history-title">
+      <div class="panel-head"><h2 id="history-title">Recent runs</h2></div>
+      <p id="empty" class="muted">Completed reports will appear here.</p>
+      <ul id="records"></ul>
+    </section>
+  </main>
+  <dialog id="profile-dialog">
+    <form id="profile-form">
+      <h2>Add an application</h2>
+      <p class="muted">Use a local build or a disposable test URL. For missions and scripted flows, edit the profile in <code>.user-lab/profiles</code>.</p>
+      <label>Name<input name="name" required maxlength="100" placeholder="Ferry desk"></label>
+      <label>Test URL or build directory<input name="location" required placeholder="http://localhost:3000"></label>
+      <label>First usable control <span class="muted">Optional CSS selector</span><input name="ready" placeholder="main button"></label>
+      <p id="profile-error" class="error" role="alert" hidden></p>
+      <div class="form-foot"><button type="button" id="cancel-profile" class="plain">Cancel</button><button type="submit">Save app</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

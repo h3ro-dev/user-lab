@@ -1,0 +1,84 @@
+# User Lab
+
+User Lab explores browser applications, verifies outcomes, and turns successful discoveries into repeatable Playwright tests. Use the local console to run a mission or put the CLI in CI.
+
+A learning mission has a goal and browser assertions. The explorer chooses actions from the available controls. User Lab saves the resulting journey, opens a fresh browser context, and replays the same actions and checks. Verified journeys are saved locally for reuse. The replay requires no model or API key.
+
+## Quick start
+
+Use Node.js 22 or newer.
+
+```sh
+git clone https://github.com/h3ro-dev/user-lab.git
+cd user-lab
+npm ci
+npx playwright install chromium
+npm start
+```
+
+Open [the local console](http://127.0.0.1:7340), choose **Ferry desk**, and run **Learn a journey**. The fictional ferry form records a pickup note, encounters a temporary interruption, and tries again. The report shows the delay before the confirmed time appears and verifies that the note survives a return visit. Select **Replay a saved journey** to rerun it.
+
+```sh
+npm run lab -- --app examples/learning.json --suite learn --out runs/first --shots
+program=$(find runs/first/programs -name '*.json' -print -quit)
+npm run lab -- --app examples/learning.json --program "$program"
+```
+
+Open `runs/first/report.html` for the first run. The report links to the compiled journey JSON. With desktop and phone selected, each case has a separate program artifact.
+
+## Choose how to test
+
+| Suite | What it does |
+| --- | --- |
+| `learn` | Finds a journey toward declared assertions and verifies it with a fresh Playwright replay. |
+| `journeys` | Executes scripted actions and checks. It can inject HTTP failures for specific reads and verify recovery. |
+| `explore` | Uses a seeded control inventory and a bounded search to try reachable branches and surface browser errors. |
+| `simulate` | Generates seeded action sequences from a state model and checks each resulting screen. |
+| `variants` | Runs parameterized journeys with repeatable variations in field data. |
+| `readiness` | Measures the time until a declared control is visible, along with browser navigation timings. |
+| `audit` | Runs axe rules and checks the first screen for clipped text and layout overflow. |
+| `load` | Uses k6 to sample two declared reads against a local web build. |
+
+Run the pickup outage on desktop and phone. The harness injects a single 503, checks that the failure can be seen, checks that the note survives, and retries with Enter.
+
+```sh
+npm run lab -- --app examples/retry.json --suite journeys --out runs/recovery
+```
+
+To exercise more paths, run 20 seeded sessions across the same two viewports.
+
+```sh
+npm run lab -- --app examples/retry.json --suite simulate --seed 42 --repeat 20 --steps 8 --jobs 4
+```
+
+Select `--devices desktop,phone,small,tablet` and `--browsers chromium,firefox,webkit` as needed. Install the selected Playwright browser engines first. To split a large selection across CI jobs, use the same profile and options with `--shard 1/2` and `--shard 2/2`, then combine their evidence with `--merge`.
+
+## Test your app
+
+Make a JSON profile for a local build or staging origin. Start with a first usable control, a high-value journey, and a visible business outcome. If a flow can fail midway, assert what the user sees and what survives the recovery. See [app profiles](docs/profiles.md) for examples of scripted journeys, missions, input variations, and state models.
+
+```sh
+npm run lab -- --app my-profile.json --suite journeys,readiness,audit --out runs/my-app
+```
+
+The console can create basic profiles for a URL or build directory. Add missions and scripted flows directly to the JSON. Profiles saved from the console live in `.user-lab/profiles/`.
+
+Offline exploration is the default. Select Gemini, OpenAI, or Jev for hosted exploration. Visual review is optional and can use OpenAI or Jev. Use fictional data on disposable targets. Hosted exploration can receive visible page text and controls. Hosted visual review can receive a screenshot. See [provider configuration](docs/providers.md).
+
+## Evidence and CI
+
+Every report collects per-step results, browser timings, and an exact replay command. Runs also produce `DEV.md`, grouped CSV and JSON findings, and JUnit XML. Failing cases can retain a screenshot and Playwright trace. Open a trace with the [Playwright Trace Viewer](https://playwright.dev/docs/trace-viewer).
+
+```sh
+npm run lab -- --replay "runs/recovery/cases/<case-id>.json"
+npm run lab -- --rerun runs/recovery
+npm run lab -- --app examples/retry.json --suite journeys --compare runs/recovery
+```
+
+A passing run establishes its stated assertions in the sampled browsers and paths. Use the coverage map to see which controls were reached, skipped, or outside the search budget. Accessibility scans and lab latency checks cover the configured rules and environment. Consult customer research for questions about how people understand and use a feature.
+
+Exit codes are `0` for pass or review, `1` for a failed, unstable, or incomplete run, `2` for setup failures, and `130` for a stopped run. Use `npm test` to verify the harness or `npm run calibrate` to produce a report from fictional defects deliberately inserted into the test fixture.
+
+Run artifacts can contain application text, screenshots, or browser traces. Their default directories are ignored by Git. Inspect artifacts before sharing, and leave credentials in the environment or a local Playwright storage state file.
+
+[MIT License](LICENSE) · [Contributing](CONTRIBUTING.md)

@@ -1,0 +1,32 @@
+name: Browser calibration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: npm run lab -- --app examples/learning.json --suite learn --out runs/demo --shots --library off
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: fictional-learning-demo
+          path: runs/demo
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,57 @@
+{
+  "name": "Practice pickup",
+  "revision": "1",
+  "root": "retry",
+  "ready": {"role": "button", "name": "Check times"},
+  "load": [
+    {"name": "Pickup form", "path": "/", "contains": "Note for pickup"},
+    {"name": "Available slot", "path": "/time.json", "contains": "Friday at 10 AM"}
+  ],
+  "model": {
+    "title": "Keep the pickup note while checking times",
+    "initial": "Empty",
+    "states": {
+      "Empty": {
+        "checks": [{"do":"value","label":"Note for pickup","value":""}],
+        "on": {
+          "Write note": {"to":"Draft","steps":[{"do":"fill","label":"Note for pickup","value":"Friday — 李"}]},
+          "Reload": {"to":"Empty","steps":[{"do":"reload"}]}
+        }
+      },
+      "Draft": {
+        "checks": [{"do":"value","label":"Note for pickup","value":"Friday — 李"}],
+        "on": {
+          "Clear note": {"to":"Empty","steps":[{"do":"fill","label":"Note for pickup","value":""}]},
+          "Check times": {"to":"Time shown","steps":[{"do":"tap","role":"button","name":"Check times"}]}
+        }
+      },
+      "Time shown": {
+        "checks": [
+          {"do":"text","role":"status","value":"Friday at 10 AM"},
+          {"do":"value","label":"Note for pickup","value":"Friday — 李"}
+        ],
+        "on": {
+          "Check again": {"to":"Time shown","steps":[{"do":"tap","role":"button","name":"Check times"},{"do":"enabled","role":"button","name":"Check times"}]},
+          "Start over": {"to":"Empty","steps":[{"do":"reload"}]}
+        }
+      }
+    }
+  },
+  "flows": {
+    "recover": {
+      "title": "Recover a pickup note after an unavailable time slot",
+      "example": "Side door — 李",
+      "interruptions": [{"path": "/time.json", "statuses": [503], "expectedReads": 2}],
+      "steps": [
+        {"do":"fill","label":"Note for pickup","value":"{{input}}"},
+        {"do":"tap","role":"button","name":"Check times"},
+        {"do":"text","role":"status","value":"Times are unavailable. Your note is saved here."},
+        {"do":"value","label":"Note for pickup","value":"{{input}}"},
+        {"do":"press","role":"button","name":"Try again","key":"Enter"},
+        {"do":"text","role":"status","value":"Friday at 10 AM"},
+        {"do":"value","label":"Note for pickup","value":"{{input}}"},
+        {"do":"enabled","role":"button","name":"Check times"}
+      ]
+    }
+  }
+}

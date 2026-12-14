@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice pickup</title><link rel="icon" href="data:,">
+<style>
+body{max-width:28rem;margin:12vh auto;padding:0 1rem;font:1rem/1.55 system-ui;color:#142933}
+button,input{box-sizing:border-box;min-height:44px;padding:8px 14px;font:inherit;border-radius:6px;border:1px solid}
+input{display:block;margin:6px 0 16px;width:100%}button{background:#16493d;color:white}
+</style></head><body><main>
+<h1>Pickup time</h1>
+<label>Note for pickup<input autocomplete="off"></label>
+<button type="button">Check times</button>
+<p role="status"></p>
+<script>
+const action=document.querySelector('button'),statusLine=document.querySelector('p');
+action.addEventListener('click',async()=>{
+  action.disabled=true;
+  statusLine.textContent='Looking for a pickup time…';
+  try{
+    const r=await fetch('/time.json');
+    if(!r.ok)throw Error('Unavailable');
+    const previous=statusLine.dataset.previous;
+    statusLine.textContent=(await r.json()).time;
+    statusLine.dataset.previous='confirmed';
+    if(previous&&new URL(location.href).searchParams.get('fault')==='second-lookup')document.querySelector('input').value='';
+    action.textContent='Check times';
+  }catch{
+    statusLine.textContent='Times are unavailable. Your note is saved here.';
+    action.textContent='Try again';
+  }finally{action.disabled=false}
+});
+</script></main></body></html>
