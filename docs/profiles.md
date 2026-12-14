@@ -73,6 +73,8 @@ Add missions in the profile’s `missions` array. Use `role` with an accessible 
 
 Set `terminal: true` on the last action in a journey to stop choosing controls and wait for the final expectations. After the required actions finish, the explorer waits for the outcome before choosing another action. Use `timeoutMs` to set the wait for browser checks, including delayed results. The default is 6000 milliseconds. Add `expectAfterReload` to reload the resulting page in the same browser context and verify what the user will see when they return.
 
+Add `wholeWords: true` to a text expectation to catch words split across lines or cut off by the viewport or a clipping container. Wrapping at spaces is allowed. Pair it with `readable: true` to also check the containing element for overflow and overlays.
+
 Omit `allow` to discover named buttons, links, tabs, and checkboxes. After each action the explorer checks for the goal before choosing another control. Set `settleMs` to tune that wait within `timeoutMs`. It defaults to 1000 milliseconds for auto-discovery and 200 milliseconds with an allow list. See the [ferry schedule mission](../examples/discovery.json).
 
 User Lab saves the learned steps and checks as JSON and replays them in a fresh context. When both checks pass, the program is stored in `.user-lab/programs/`. Use `--library off` to keep evidence without adding to the library. Download any run’s compiled program through its report. Supply a target profile with `--app` when moving the program to another checkout or environment.

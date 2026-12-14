@@ -6,8 +6,9 @@ import {tmpdir} from 'node:os';
 import {test} from 'node:test';
 import {promisify} from 'node:util';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {chromium} from '@playwright/test';
-import {learn} from '../lib/learning/index.mjs';
+import {chromium, webkit} from '@playwright/test';
+import {inspect} from '../lib/learning/controls.mjs';
+import {learn, replay} from '../lib/learning/index.mjs';
 import {readJSON} from '../lib/serve.mjs';
 
 const cli = fileURLToPath(new URL('../cli.mjs',import.meta.url));
@@ -255,3 +256,67 @@ test('a zero-step provider failure spends one call and keeps only diagnostic evi
   const [finding] = readJSON(join(out,'findings.json'));
   assert.match(finding.detail,/rate_limit_exceeded/);
 });
+
+for (const engine of [chromium, webkit]) {
+  test(`Whole words reject split and clipped labels while allowing wrapping at spaces in ${engine.name()}`, async t => {
+    const browser = await engine.launch();
+    t.after(() => browser.close());
+    const page = await browser.newPage({viewport:{width:375,height:667}});
+    await page.setContent(`
+      <html lang="en">
+      <style>
+        main { font: 16px/24px monospace }
+        .split { width: 8ch; overflow-wrap: anywhere }
+        .normal { width: 8ch; white-space: normal }
+        #narrow { width: 7ch; white-space: nowrap; overflow-x: hidden; border-right: 5ch solid transparent }
+        #ellipsis { width: 56px; font: 16px/1.2 Arial, serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+        #short { width: 9ch; height: 24px; overflow-y: clip }
+        .tight { font: 16px/1.2 "Avenir Next", "Arial Unicode MS", serif; overflow: hidden }
+        #tight-clip { height: 12px }
+        #serif { font: 20px/1.2 Georgia, serif; width: 7rem; overflow: hidden }
+      </style>
+      <main>
+        <div id="split" class="split">Registration</div>
+        <div id="inline" class="split">Regis<b>tration</b></div>
+        <div id="normal" class="normal">Ferry   status</div>
+        <div id="narrow"><span>Ready to sail</span></div>
+        <div id="ellipsis"><span>Schedule confirmed</span></div>
+        <div id="short"><span>Ferry departing</span></div>
+        <div id="tight" class="tight"><span>Seat confirmation</span></div>
+        <div id="tight-clip" class="tight"><span>Seat confirmation</span></div>
+        <div id="serif"><span>Harbor passengers</span></div>
+      </main>
+    `);
+    const wordCheck = css => ({css,wholeWords:true});
+    assert.equal(await inspect(page,{css:'#split',text:'Registration',readable:true}),null);
+    assert.equal(await inspect(page,wordCheck('#split')),'word split across lines');
+    assert.equal(await inspect(page,wordCheck('#inline')),'word split across lines');
+    for (const selector of ['#normal','#serif span']) {
+      const normalLines = await page.locator(selector).evaluate(element => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return new Set(Array.from(range.getClientRects(),rect=>rect.top)).size;
+      });
+      assert.equal(normalLines,2,selector);
+      assert.equal(await inspect(page,wordCheck(selector)),null,selector);
+    }
+    assert.equal(await inspect(page,wordCheck('#narrow span')),'word clipped');
+    assert.equal(await inspect(page,wordCheck('#ellipsis span')),'word clipped');
+    assert.equal(await inspect(page,wordCheck('#short span')),'word clipped');
+    assert.equal(await inspect(page,wordCheck('#tight span')),null);
+    assert.equal(await inspect(page,wordCheck('#tight-clip span')),'word clipped');
+
+    const program = {version:1,id:'read-the-status',steps:[],required:[],allowInitial:true,timeoutMs:150,
+      expect:[{...wordCheck('#narrow span'),text:'Ready to sail',exact:true}]};
+    await assert.rejects(replay({page,program}),error =>
+      error.summary.calls === 0 && error.summary.checks.some(check => check.reason === 'word clipped'));
+
+    await page.addStyleTag({content:'.split{width:14ch} #narrow,#ellipsis{width:15rem} #short{height:48px} #tight-clip{height:auto}'});
+    for (const selector of ['#split','#inline','#narrow span','#ellipsis span','#short span','#tight-clip span']) {
+      assert.equal(await inspect(page,wordCheck(selector)),null,selector);
+    }
+    const {summary} = await replay({page,program});
+    assert.equal(summary.status,'pass');
+    assert.equal(summary.calls,0);
+  });
+}

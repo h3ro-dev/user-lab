@@ -108,7 +108,7 @@ npm run lab -- --app examples/retry.json --suite journeys --compare runs/recover
 
 A passing run establishes its stated assertions in the sampled browsers and paths. Use the coverage map to see which controls were reached, skipped, or outside the search budget. Accessibility scans and lab latency checks cover the configured rules and environment. Consult customer research for questions about how people understand and use a feature.
 
-Exit codes are `0` for pass or review, `1` for a failed, unstable, or incomplete run, `2` for setup failures, and `130` for a stopped run. Use `npm test` to verify the harness or `npm run calibrate` to produce a report from fictional defects deliberately inserted into the test fixture.
+Exit codes are `0` for pass or review, `1` for a failed, unstable, or incomplete run, `2` for setup failures, and `130` for a stopped run. Install Chromium and WebKit with `npx playwright install chromium webkit` before running `npm test`. Use `npm run calibrate` to produce a report from fictional defects deliberately inserted into the test fixture.
 
 Run artifacts can contain application text, screenshots, or browser traces. Their default directories are ignored by Git. Inspect artifacts before sharing, and leave credentials in the environment or a local Playwright storage state file.
 
