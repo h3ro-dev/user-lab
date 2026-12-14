@@ -53,6 +53,29 @@ npm run lab -- --app examples/retry.json --suite simulate --seed 42 --repeat 20 
 
 Select `--devices desktop,phone,small,tablet` and `--browsers chromium,firefox,webkit` as needed. Install the selected Playwright browser engines first. To split a large selection across CI jobs, use the same profile and options with `--shard 1/2` and `--shard 2/2`, then combine their evidence with `--merge`.
 
+## Reservation recovery demo
+
+```sh
+npx playwright install chromium firefox webkit
+npm run recovery
+```
+
+Playwright forwards the first reservation to a fictional library desk and withholds the response from the browser after the server handles it. The healthy flow shows the interruption and keeps Retry reachable without scrolling, including after a reload. Retrying saves exactly one Friday reservation with the original note. A second reload verifies the saved note and record ID. The demo runs offline across desktop and phone viewports in Chromium, Firefox, and WebKit.
+
+A passing defect case means the test caught the expected problem.
+
+| Seeded defect | What the test catches |
+| --- | --- |
+| Stale confirmation | Thursday's confirmation is visible even though the Friday submission failed. |
+| Duplicate write | One Friday card hides two server writes under the same idempotency key. |
+| Covered Retry | A banner intercepts taps on the visible Retry button on a phone. |
+| Below-the-fold Retry | The notice appears on a phone while Retry sits outside the viewport. |
+| Wrong saved note | The right note appears immediately, then changes after reloading. |
+| Wrong reservation day | The server saves Saturday after the user requests Friday. |
+| Lost recovery state | Reloading before retry removes the interruption notice and Retry button. |
+
+Each case records its checks and server observations in `test-results/recovery/`. Screenshots and viewport measurements preserve what the user sees after the interruption and again after reloading, before any retry.
+
 ## Test your app
 
 Make a JSON profile for a local build or staging origin. Start with a first usable control, a high-value journey, and a visible business outcome. If a flow can fail midway, assert what the user sees and what survives the recovery. See [app profiles](docs/profiles.md) for examples of scripted journeys, missions, input variations, and state models.
