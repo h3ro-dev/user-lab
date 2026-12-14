@@ -1,0 +1,19 @@
+{
+  "name": "Ferry schedule discovery",
+  "root": "learning",
+  "revision": "demo-1",
+  "ready": {
+    "role": "button",
+    "name": "Check times"
+  },
+  "missions": [
+    {
+      "id": "find-friday",
+      "title": "Find Friday’s pickup time",
+      "goal": "Check available pickup times, recover from an interruption if needed, and wait for Friday at 10 AM.",
+      "expect": [{"exactText": "Friday at 10 AM", "readable": true}],
+      "expectAfterReload": [{"exactText": "Friday at 10 AM", "readable": true}],
+      "timeoutMs": 2500
+    }
+  ]
+}

@@ -37,7 +37,7 @@ const help = [
   '--steps 8                  actions per simulated session',
   '--budget 12 --depth 2       branch budget and depth for control exploration',
   '--readyMs 0                 optional readiness budget in milliseconds',
-  '--provider offline          offline, gemini, openai, jev',
+  '--provider offline          offline, gemini, openai, jev, consult',
   '--reviewer off              off, jev, openai',
   '--maxSteps 6                action budget for each learning mission',
   '--library .user-lab/programs local program library, or off',
@@ -71,7 +71,7 @@ async function main() {
     }
   }
   if (!['all','failures','retry','off'].includes(o.trace)) throw Error('Unknown trace mode.');
-  if (!['offline','gemini','openai','jev'].includes(o.provider)) throw Error('Unknown exploration provider.');
+  if (!['offline','gemini','openai','jev','consult'].includes(o.provider)) throw Error('Unknown exploration provider.');
   if (!['off','openai','jev'].includes(o.reviewer)) throw Error('Unknown visual reviewer.');
   if ([o.report,o.rerun,o.replay,o.merge,o.extend,o.program].filter(Boolean).length > 1) {
     throw Error('Choose one of --report, --rerun, --replay, --extend, --merge, and --program.');
@@ -120,8 +120,12 @@ async function main() {
   process.chdir(root);
   const selection = continuation ?? (records ? {jobs:records.map(r => r.job), lanes:[], load:[]} : plan(o,app,program));
   if (program || (records?.length && records.every(record => record.job.suite === 'program'))) o.suite = 'program';
-  if (selection.jobs.some(job => job.suite === 'learn') && (o.provider !== 'offline' || o.reviewer !== 'off')) {
-    console.log('Hosted models are enabled for exploration. Use a disposable profile and synthetic data.');
+  if (selection.jobs.some(job => job.suite === 'learn')) {
+    if (o.provider !== 'offline') {
+      const recipients = o.provider === 'consult' ? 'Gemini and Jev, plus OpenAI when they disagree' : o.provider;
+      console.log('Hosted exploration shares the mission, control labels and pending checks with '+recipients+'. Use synthetic data.');
+    }
+    if (o.reviewer !== 'off') console.log('Visual review can send a screenshot to '+o.reviewer+'.');
   }
   mkdirSync(out,{recursive:true, mode:0o700});
   const stop = new AbortController();

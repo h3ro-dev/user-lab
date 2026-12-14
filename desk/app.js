@@ -55,8 +55,15 @@ function renderSelection() {
   byId('suite-help').textContent = hints[mode];
   byId('saved').hidden = mode !== 'replay';
   byId('providers').hidden = mode !== 'learn';
-  const hosted = mode === 'learn' && (byId('provider').value !== 'offline' || byId('reviewer').value !== 'off');
+  const provider = byId('provider');
+  const reviewer = byId('reviewer');
+  const hosted = mode === 'learn' && (provider.value !== 'offline' || reviewer.value !== 'off');
   byId('consent').hidden = !hosted;
+  const recipients = provider.value === 'consult' ? 'Gemini and Jev, plus OpenAI when they disagree' : provider.selectedOptions[0].textContent;
+  byId('hosted-details').textContent = [
+    provider.value !== 'offline' && 'Exploration sends mission text, control labels, and pending checks to '+recipients+'.',
+    reviewer.value !== 'off' && 'Visual review can send a screenshot to '+reviewer.selectedOptions[0].textContent+'.',
+  ].filter(Boolean).join(' ');
   if (!hosted) form.elements.hosted.checked = false;
   form.elements.hosted.required = hosted;
   byId('budget').hidden = !budgets[mode];

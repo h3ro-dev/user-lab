@@ -20,6 +20,14 @@ Choose OpenAI for both roles with the following command.
 npm run lab -- --app examples/learning.json --suite learn --provider openai --reviewer openai
 ```
 
-Exploration sends the mission and the available choices, which can include on-screen labels or text. A model can nominate a choice provided by the runner. Visual review optionally sends a screenshot and asks the model to check the mission’s `visual` statement. Use `mask` with a list of mission locators to hide selected regions. A visual warning appears alongside the browser result and the submitted screenshot. Jev’s image support is experimental. Use synthetic data with disposable test accounts when sending page content to a provider. [TypeSafe image support](https://typesafe.ai/blog/jev-1-14).
+Select **Consult** in the desk or use it from the CLI.
 
-The report records provider calls and the deterministic replay result. Provider availability, charges, and rate limits come from each provider. To use saved checks in CI without a model, use `--program` with the compiled journey or `--replay` with the corresponding compiled case JSON.
+```sh
+npm run lab -- --app examples/discovery.json --suite learn --provider consult
+```
+
+Consult asks Gemini and Jev the same question in parallel. If they disagree, OpenAI receives the original question and proposes a choice. If both primary providers fail, exploration stops. If one primary provider fails, the other supplies the choice. Gemini supplies the choice if OpenAI is unavailable after a disagreement. A transient HTTP 502, 503, 504, or 529 can trigger one additional request per provider. Consult uses the same environment variables as the individual providers.
+
+Exploration sends the mission goal, completed action labels, current choices, and pending check labels and reasons. These can contain text from the app and the profile. Visual review is independently selected and sends a screenshot plus the mission’s `visual` statement. Use `mask` with a list of mission locators to hide selected regions. A visual warning appears alongside the browser result and the submitted screenshot. Jev’s image support is experimental. Use synthetic data with disposable test accounts. [TypeSafe image support](https://typesafe.ai/blog/jev-1-14).
+
+The report records request counts, Consult proposals and choices, provider failures or retries, and the deterministic replay result. Provider availability, charges, and rate limits come from each provider. To use saved checks in CI without a model, use `--program` with the compiled journey or `--replay` with the corresponding compiled case JSON.

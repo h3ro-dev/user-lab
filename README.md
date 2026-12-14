@@ -26,6 +26,14 @@ npm run lab -- --app examples/learning.json --program "$program"
 
 Open `runs/first/report.html` for the first run. The report links to the compiled journey JSON. With desktop and phone selected, each case has a separate program artifact.
 
+Try the ferry schedule mission to discover controls from a goal and an exact text check.
+
+```sh
+npm run lab -- --app examples/discovery.json --suite learn --out runs/discovery
+```
+
+The mission checks times, retries after an interruption, and waits for **Friday at 10 AM** while **See fares** is available. It verifies the same text after a reload and compiles the two actions into a fresh replay.
+
 ## Choose how to test
 
 | Suite | What it does |
@@ -86,7 +94,7 @@ npm run lab -- --app my-profile.json --suite journeys,readiness,audit --out runs
 
 The console can create basic profiles for a URL or build directory. Add missions and scripted flows directly to the JSON. Profiles saved from the console live in `.user-lab/profiles/`.
 
-Offline exploration is the default. Select Gemini, OpenAI, or Jev for hosted exploration. Visual review is optional and can use OpenAI or Jev. Use fictional data on disposable targets. Hosted exploration can receive visible page text and controls. Hosted visual review can receive a screenshot. See [provider configuration](docs/providers.md).
+Offline exploration is the default. Select Gemini, OpenAI, Jev, or Consult for hosted exploration. Consult shares the mission, observed control labels, and pending checks with Gemini and Jev. OpenAI receives the same question on disagreement. Optional visual review with OpenAI or Jev can receive a screenshot. Use fictional data on disposable targets. See [provider configuration](docs/providers.md).
 
 ## Evidence and CI
 

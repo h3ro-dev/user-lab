@@ -12,6 +12,7 @@ import {readJSON} from '../lib/serve.mjs';
 
 const cli = fileURLToPath(new URL('../cli.mjs',import.meta.url));
 const demo = fileURLToPath(new URL('../examples/learning.json',import.meta.url));
+const discoveryDemo = fileURLToPath(new URL('../examples/discovery.json',import.meta.url));
 const demoHTML = fileURLToPath(new URL('../examples/learning/index.html',import.meta.url));
 const run = async (args,env = process.env) => {
   try {
@@ -157,6 +158,72 @@ test('discovery waits for delayed records after required actions without choosin
   assert.ok(row.steps.every(step => !step.label.includes('See fares')));
   assert.ok(row.steps.some(step => step.label === 'Verify the return visit' && !step.failed));
   assert.equal(row.recheck.status,'pass');
+});
+
+test('The public auto-discovery mission waits for Friday, reloads, and compiles with zero provider calls', async t => {
+  const home = mkdtempSync(join(tmpdir(),'user-lab-discovery-'));
+  t.after(() => rmSync(home,{recursive:true,force:true}));
+  const out = join(home,'discovery');
+  const result = await run(['--app',discoveryDemo,'--suite','learn','--out',out,'--library','off']);
+  assert.equal(result.code,0,result.stderr + result.stdout);
+  assert.equal(readJSON(discoveryDemo).missions[0].allow,undefined);
+  const learned = readJSON(join(out,'results.json')).rows;
+  assert.deepEqual(learned.map(row=>row.device),['desktop','phone']);
+  for (const row of learned) {
+    const {program} = readJSON(join(out,row.programFile));
+    assert.deepEqual(program.steps.map(step=>step.name),['Check times','Try again']);
+    assert.equal(row.learning.calls,0);
+    assert.equal(row.recheck.learning.calls,0);
+    assert.equal(row.recheck.learning.status,'pass');
+    assert.equal(row.learning.checks.filter(check=>check.target==='Friday at 10 AM' && check.ok).length,2);
+    assert.equal(row.recheck.learning.checks.filter(check=>check.target==='Friday at 10 AM' && check.ok).length,2);
+    assert.ok(row.steps.some(step=>step.label==='Verify the return visit' && !step.failed));
+  }
+});
+
+test('The CLI runs Consult with offline responses and reports its decisions and replay', async t => {
+  const home = mkdtempSync(join(tmpdir(),'user-lab-consult-'));
+  t.after(() => rmSync(home,{recursive:true,force:true}));
+  const preload = join(home,'synthetic-consult.mjs');
+  writeFileSync(preload,`
+    import assert from 'node:assert/strict';
+    globalThis.fetch = async (url,{body}) => {
+      const endpoints = {
+        'https://generativelanguage.googleapis.com/v1beta/decisions':'gemini',
+        'https://api.typesafe.ai/v1/systemone':'jev',
+        'https://api.openai.com/v1/decisions':'openai',
+      };
+      const provider = endpoints[url];
+      assert.ok(provider,'Unexpected external request');
+      const data=JSON.parse(body);
+      const state=provider==='jev' ? data.state : JSON.parse(data.input);
+      const question=provider==='openai' ? data.questions[0] : data.questions.answer;
+      assert.equal(question.instructions.split('\\n')[0],'Check available pickup times, recover from an interruption if needed, and wait for Friday at 10 AM.');
+      assert.ok(state.pending.some(label=>label.includes('Friday at 10 AM')));
+      if (provider==='jev') return Response.json({answers:{answer:{type:'choice',choice:'STOP'}}});
+      if (provider==='openai') return Response.json({answers:[{name:'answer',type:'choice',choice:'A0'}]});
+      return Response.json({answers:{answer:{type:'choice',choice:'A0'}}});
+    };
+  `);
+  const env = {...process.env, OPENAI_API_KEY:'synthetic', TYPESAFE_API_KEY:'synthetic', GEMINI_API_KEY:'synthetic',
+    NODE_OPTIONS:'--import='+pathToFileURL(preload)};
+  const out=join(home,'consult');
+  const result=await run(['--app',discoveryDemo,'--suite','learn','--provider','consult','--devices','desktop','--out',out,'--library','off'],env);
+  assert.equal(result.code,0,result.stderr + result.stdout);
+  assert.match(result.stdout,/Gemini and Jev, plus OpenAI when they disagree/);
+  const [row]=readJSON(join(out,'results.json')).rows;
+  assert.equal(row.learning.calls,6);
+  assert.equal(row.recheck.learning.calls,0);
+  assert.equal(row.recheck.learning.status,'pass');
+  for (const decision of row.learning.decisions) {
+    assert.deepEqual(decision.votes.map(vote=>vote.provider),['gemini','jev','openai']);
+    assert.equal(decision.reason,'OpenAI on disagreement');
+  }
+  const html=readFileSync(join(out,'report.html'),'utf8');
+  assert.match(html,/Consult decisions/);
+  assert.match(html,/OpenAI on disagreement/);
+  assert.match(html,/Jev · Stop if none of the offered actions helps/);
+  assert.match(html,/fresh replay pass, 0 model calls/);
 });
 
 test('a zero-step provider failure spends one call and keeps only diagnostic evidence', async t => {

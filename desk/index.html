@@ -58,8 +58,9 @@
           <div class="providers" id="providers">
             <div class="row">
               <label for="provider">Exploration<select name="provider" id="provider">
-                <option value="offline">Offline · scripted</option><option value="gemini">Gemini</option>
+                <option value="offline">Offline</option><option value="gemini">Gemini</option>
                 <option value="openai">OpenAI</option><option value="jev">Jev</option>
+                <option value="consult">Consult · Gemini and Jev</option>
               </select></label>
               <label for="reviewer">Visual review<select name="reviewer" id="reviewer">
                 <option value="off">Off</option><option value="openai">OpenAI</option><option value="jev">Jev</option>
@@ -67,7 +68,7 @@
             </div>
             <label class="consent" id="consent" hidden>
               <input type="checkbox" name="hosted">
-              Hosted exploration can receive visible control labels and text. Hosted visual review can receive a screenshot. I’m using synthetic data.
+              <span><span id="hosted-details"></span> I’m using synthetic data.</span>
             </label>
           </div>
           <div class="form-foot"><label class="shot"><input type="checkbox" name="shots" checked>Capture screenshots</label>
