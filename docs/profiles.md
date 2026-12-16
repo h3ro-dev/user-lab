@@ -43,6 +43,16 @@ Use `{{input}}` for data varied by `--suite variants`. Use `inputs` to supply a 
 
 Common actions include `tap`, `click`, `fill`, `press`, `check`, `select`, `hover`, `focus`, `reload` and `back`. Common checks include `visible`, `hidden`, `text`, `value`, `url`, `checked`, `enabled`, `focused`, and `hittable`. `track` stores a nearby control’s position before an action, and `steady` checks its position afterwards.
 
+Use `firstPress` when the first physical press matters, such as opening a tab while a temporary message covers the navigation. Give the action a unique checkpoint `id`, an explicit target locator, and a `ready` locator for the visible result.
+
+```json
+{"do":"firstPress","id":"open-pickup","role":"tab","name":"Pickup","ready":{"role":"heading","name":"Pickup details"}}
+```
+
+Place the target's center in the current viewport and put the step at the point where the user would press. User Lab sends one mouse click or emulated touch at that center without scrolling or waiting for the target to become clickable. The visible result must be absent or hidden before the press and appear in the viewport afterwards. A press delivered to a different element fails even if that element dismisses itself. The visible outcome can be on a newly navigated page.
+
+Case data records the checkpoint ID, gesture, landing category and whether the expected result appeared. The checkpoint does not store locators, coordinates or page text. Existing screenshots and traces can include the page.
+
 Use `uncoveredText` in a scripted journey when a floating button or other interactive control might obscure a specific text label. Give each checkpoint a stable `id`, and supply a `selector` that matches one element on that screen.
 
 ```json
