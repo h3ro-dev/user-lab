@@ -118,3 +118,9 @@ Install [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) and add a `l
 Use `pressDuringUpdate` from `lib/press.mjs` in a Playwright script when a slow response can move a control after the user has aimed. Set `target` to the original control and use `update` to release the held fixture response and wait for the page to render. In `observe`, return two booleans, `intended` and `wrongItem`. Check both the expected result and any unexpected change to a different item.
 
 The helper keeps the original coordinates. Use `mouse` for a held mouse press, `touch` for a held touch on Chromium, or `tap` for an emulated tap at those coordinates after the update. The returned record describes the target movement, timing, and outcome. Check recovery by letting the user see the current state and aim again. The tests use only synthetic data and emulated input.
+
+Use a read-only observation that is false for both outcomes before release. The helper rejects results that were already present when the page updated. It follows the original element if a duplicate appears and reports a null displacement if the original disappears. Delayed responses get a 350 ms observation window by default. Pass `settleMs` to tune it for the fixture. The helper never retries the gesture.
+
+```sh
+node --test tests/press.test.mjs tests/press-edge.test.mjs
+```
