@@ -80,6 +80,10 @@
               <option value="liquid/d1.3-ultra">Liquid d1.3 Ultra</option>
               <option value="microsoft/microsoft-decision-1.1">Microsoft Decision 1.1</option>
             </select></label>
+            <div class="row" id="provider-performance" hidden>
+              <label for="providerJobs">Concurrent hosted requests<input type="number" id="providerJobs" name="providerJobs" min="1" max="64" value="4" required></label>
+              <label class="shot provider-reuse"><input type="checkbox" name="coalesceDecisions" checked>Share identical pending votes</label>
+            </div>
             <label class="consent" id="consent" hidden>
               <input type="checkbox" name="hosted">
               <span><span id="hosted-details"></span> I’m using synthetic data.</span>

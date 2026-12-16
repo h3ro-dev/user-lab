@@ -19,7 +19,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 const flags = {
   suite:'', browsers:'chromium', devices:'desktop,phone', app:'', only:'', out:'', trace:'failures', shard:'',
   replay:'', program:'', rerun:'', extend:'', compare:'', report:'', merge:'', library:'',
-  provider:'offline', reviewer:'off', routerModel:'', maxSteps:6,
+  provider:'offline', reviewer:'off', routerModel:'', maxSteps:6, providerJobs:4,
   jobs:4, seed:42, repeat:1, steps:8, timeout:12000, depth:2, budget:12, iterations:500, vus:8, p95:0, readyMs:0,
 };
 const help = [
@@ -41,6 +41,8 @@ const help = [
   '--provider offline          offline, gemini, openrouter, openai, jev, consult',
   '--routerModel <id>          OpenRouter Decisions model for this run',
   '--reviewer off              off, jev, gemini, openrouter, openai',
+  '--providerJobs 4            concurrent hosted decision requests per run',
+  '--coalesce-decisions         share identical pending votes within a run',
   '--maxSteps 6                action budget for each learning mission',
   '--library .user-lab/programs local program library, or off',
   '--program file.json         replay a compiled journey without a model',
@@ -62,7 +64,7 @@ function outcome(data) {
 
 async function main() {
   const options = Object.fromEntries(Object.entries(flags).map(([key,value]) => [key,{type:'string', default:String(value)}]));
-  for (const key of ['shots','no-recheck','minimize','help']) options[key] = {type:'boolean'};
+  for (const key of ['shots','no-recheck','minimize','help','coalesce-decisions']) options[key] = {type:'boolean'};
   const {values:o, tokens} = parseArgs({options, tokens:true});
   if (o.help) return console.log(help);
   for (const [key, value] of Object.entries(flags)) {
@@ -72,6 +74,7 @@ async function main() {
       throw Error('Invalid --' + key);
     }
   }
+  if (o.providerJobs > 64) throw Error('Choose --providerJobs between 1 and 64.');
   if (!['all','failures','retry','off'].includes(o.trace)) throw Error('Unknown trace mode.');
   if (!['offline','gemini','openrouter','openai','jev','consult'].includes(o.provider)) throw Error('Unknown exploration provider.');
   if (!['off','openai','jev','gemini','openrouter'].includes(o.reviewer)) throw Error('Unknown visual reviewer.');
@@ -132,6 +135,9 @@ async function main() {
       console.log('Hosted exploration shares the mission, control labels and pending checks with '+recipients+'. Use synthetic data.');
     }
     if (o.reviewer !== 'off') console.log('Visual review can send a screenshot to '+o.reviewer+'.');
+    if (o.provider !== 'offline' || o.reviewer !== 'off') {
+      console.log('Hosted decision concurrency',o.providerJobs,o['coalesce-decisions']?'with pending vote reuse':'with one request per vote');
+    }
   }
   mkdirSync(out,{recursive:true, mode:0o700});
   const stop = new AbortController();

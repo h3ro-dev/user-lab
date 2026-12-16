@@ -46,6 +46,21 @@ USER_LAB_OPENROUTER_MODEL=nace-ai/drex-max \
 
 OpenRouter uses the `OPENROUTER_API_KEY` environment variable. It reports the served model ID, upstream provider, and cost where available. Setting `USER_LAB_OPENAI_ROUTE=openrouter` routes a requested Luna vote through `openai/gpt-6-luna-decisions`. The default is `direct`. No failed direct call silently changes transport. Replaying a compiled path requires no provider.
 
+## Run hosted votes concurrently
+
+Hosted discovery shares four request slots across all browser cases in one run. The action provider, the reviewer, and Consult proposals use the same slots. Tune the request limit with `--providerJobs` or **Concurrent hosted requests** in the desk. Browser workers remain independent.
+
+```sh
+npm run lab -- --app examples/learning.json --suite learn \
+  --provider gemini --reviewer jev --providerJobs 8 --coalesce-decisions
+```
+
+`--coalesce-decisions` or **Share identical pending votes** allows two callers to share an unfinished request when they arrive within one second of each other. A match requires the same route, credentials, transport and exact submitted question, including screenshot bytes or text. A completed vote expires immediately. Each run creates its own pool. The desk checks this option by default for hosted learning. Turn it off for independent model comparisons. The CLI requires the explicit flag.
+
+Stopping a run cancels queued votes. A shared request continues while another caller is waiting. Skipped votes never reach a provider. Final reports wait for started requests to finish or complete cancellation cleanup. The pool does not retry. The learning runner still records its one retry for the documented transient HTTP responses.
+
+`decisionRequests` in the run JSON reports request attempts, submissions, shared submissions and peak concurrency. Each successful vote records `queueMs`, `requestId`, and whether it started or shared the request. Request counts and usage are attributed once per upstream attempt. Provider time is reported separately. Saved journeys replay with Playwright without using hosted request slots.
+
 ## One observation, multiple decisions
 
 For independent checks on the same evidence, `decideTogether` sends the observation once. It accepts a text string or an array of text strings and media objects. Specify each file with a `mimeType` and a `Uint8Array` or Node `Buffer` in `data`. Both Google and OpenRouter can evaluate the same supplied content. The provider and model determine which formats and question counts are supported. See [Google’s API](https://aistudio.google.com/docs/decisions-api) and [OpenRouter’s media reference](https://openrouter.ai/docs/guides/community/multimodal-decisions).

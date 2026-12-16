@@ -111,3 +111,10 @@ The simulator prioritizes new transitions and pairs of transitions. The seed and
 ## Local HTTP load
 
 Install [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) and add a `load` array with two entries such as `{"name":"Pickup form","path":"/","contains":"Pickup note"}`. The `load` suite requires a local build folder. Configure the iteration count with `--iterations` and the virtual user count with `--vus`. Use `--p95` to give HTTP latency a budget in milliseconds.
+
+
+## Test an update during a press
+
+Use `pressDuringUpdate` from `lib/press.mjs` in a Playwright script when a slow response can move a control after the user has aimed. Set `target` to the original control and use `update` to release the held fixture response and wait for the page to render. In `observe`, return two booleans, `intended` and `wrongItem`. Check both the expected result and any unexpected change to a different item.
+
+The helper keeps the original coordinates. Use `mouse` for a held mouse press, `touch` for a held touch on Chromium, or `tap` for an emulated tap at those coordinates after the update. The returned record describes the target movement, timing, and outcome. Check recovery by letting the user see the current state and aim again. The tests use only synthetic data and emulated input.

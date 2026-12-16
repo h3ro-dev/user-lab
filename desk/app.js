@@ -59,6 +59,9 @@ function renderSelection() {
   const reviewer = byId('reviewer');
   const hosted = mode === 'learn' && (provider.value !== 'offline' || reviewer.value !== 'off');
   byId('consent').hidden = !hosted;
+  byId('provider-performance').hidden = !hosted;
+  form.elements.providerJobs.disabled = !hosted;
+  form.elements.coalesceDecisions.disabled = !hosted;
   const recipients = provider.value === 'consult' ? 'Gemini and Jev, plus OpenAI when they disagree' : provider.selectedOptions[0].textContent;
   const routes = data.routes ?? {};
   const selected = [provider.value,reviewer.value];
@@ -169,7 +172,8 @@ form.addEventListener('submit', async event => {
       browsers:fields.getAll('browser'),devices:fields.getAll('device'),
       jobs:Number(fields.get('jobs')),seed:Number(fields.get('seed')),limit:Number(fields.get('limit')),
       provider:fields.get('provider'),reviewer:fields.get('reviewer'),routerModel:fields.get('routerModel'),
-      hosted:fields.has('hosted'),shots:fields.has('shots'),
+      providerJobs:fields.has('providerJobs') ? Number(fields.get('providerJobs')) : undefined,
+      coalesceDecisions:fields.has('coalesceDecisions'), hosted:fields.has('hosted'),shots:fields.has('shots'),
     });
     currentId = run.id;
     byId('stop').disabled = false;
