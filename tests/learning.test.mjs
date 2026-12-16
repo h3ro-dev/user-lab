@@ -197,13 +197,14 @@ test('The CLI runs Consult with offline responses and reports its decisions and 
       const provider = endpoints[url];
       assert.ok(provider,'Unexpected external request');
       const data=JSON.parse(body);
-      const state=provider==='jev' ? data.state : JSON.parse(data.input);
+      const state=provider==='jev' ? data.state.screen : data.input;
       const question=provider==='openai' ? data.questions[0] : data.questions.answer;
-      assert.equal(question.instructions.split('\\n')[0],'Check available pickup times, recover from an interruption if needed, and wait for Friday at 10 AM.');
-      assert.ok(state.pending.some(label=>label.includes('Friday at 10 AM')));
-      if (provider==='jev') return Response.json({answers:{answer:{type:'choice',choice:'STOP'}}});
+      assert.ok(question.instructions.includes('Check available pickup times, recover from an interruption if needed, and wait for Friday at 10 AM.'));
+      if(provider==='openai')assert.ok(JSON.parse(state).pending.some(label=>label.includes('Friday at 10 AM')));
+      else assert.ok(state.split('\\n').some(line=>line.startsWith('pending =') && line.includes('Friday at 10 AM')));
+      if (provider==='jev') return Response.json({answers:{answer:{type:'choice',choice:Object.keys(question.criteria).at(-1)}}});
       if (provider==='openai') return Response.json({answers:[{name:'answer',type:'choice',choice:'A0'}]});
-      return Response.json({answers:{answer:{type:'choice',choice:'A0'}}});
+      return Response.json({answers:{answer:{type:'choice',choice:'A'}}});
     };
   `);
   const env = {...process.env, OPENAI_API_KEY:'synthetic', TYPESAFE_API_KEY:'synthetic', GEMINI_API_KEY:'synthetic',

@@ -94,7 +94,7 @@ npm run lab -- --app my-profile.json --suite journeys,readiness,audit --out runs
 
 The console can create basic profiles for a URL or build directory. Add missions and scripted flows directly to the JSON. Profiles saved from the console live in `.user-lab/profiles/`.
 
-Offline exploration is the default. Select Gemini, OpenAI, Jev, or Consult for hosted exploration. Consult shares the mission, observed control labels, and pending checks with Gemini and Jev. OpenAI receives the same question on disagreement. Optional visual review with OpenAI or Jev can receive a screenshot. Use fictional data on disposable targets. See [provider configuration](docs/providers.md).
+Offline exploration is the default. Select Gemini Decision 2, OpenRouter Decisions, OpenAI, Jev, or Consult for hosted exploration. Consult shares the mission, observed control labels, and pending checks with Gemini and Jev. OpenAI receives the same question on disagreement. An optional visual reviewer receives a screenshot and a focused question. Use fictional data on disposable targets. See [provider configuration](docs/providers.md). Run `npm run visual -- --out runs/screen-examples` to render 15 fictional visual checks locally.
 
 ## Evidence and CI
 

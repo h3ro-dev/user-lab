@@ -1,0 +1,90 @@
+{
+  "schema": "visual-verification-blind-spec/v1",
+  "format": "svg",
+  "renderSize": {
+    "width": 420,
+    "height": 260
+  },
+  "criteria": {
+    "clear": "The target UI state described in the instructions is fully visible and satisfies every stated requirement.",
+    "issue": "There is clear visible evidence in the image that at least one stated requirement is violated.",
+    "unclear": "Insufficient visible evidence to confirm either clear or issue (target area not captured, still loading, or missing required context)."
+  },
+  "items": [
+    {
+      "file": "images/100903.svg",
+      "sha256": "5d9828ce1135c4c6fde9b2ad1cf6041247fbd36b1005218ae101e74544dee29f",
+      "instructions": "Inspect the payment receipt card. It must visibly display the full confirmation code starting with \"RC-\" followed by 8 alphanumeric characters without truncation, and the displayed Total must equal Subtotal plus Service Fee."
+    },
+    {
+      "file": "images/106055.svg",
+      "sha256": "22a9e13201b9fa490daf2348c9493bae82657e7e913284754222a5bdb356cd3d",
+      "instructions": "Inspect the payment receipt card. It must visibly display the full confirmation code starting with \"RC-\" followed by 8 alphanumeric characters without truncation, and the displayed Total must equal Subtotal plus Service Fee."
+    },
+    {
+      "file": "images/151824.svg",
+      "sha256": "a2dd4cbe173509a7c63d0d0111d64c65bbba04a2e20fcddd5a61b1a7aa7e6d36",
+      "instructions": "Inspect the workspace navigation bar and main panel. The active sidebar tab, the top environment badge, and the main panel heading and environment label must all match the same section and environment (\"Staging\" vs \"Production\")."
+    },
+    {
+      "file": "images/207892.svg",
+      "sha256": "702c4a16ef550db566615f0f48a080719e152db24cd79436e8280b971f657d87",
+      "instructions": "Inspect the payment receipt card. It must visibly display the full confirmation code starting with \"RC-\" followed by 8 alphanumeric characters without truncation, and the displayed Total must equal Subtotal plus Service Fee."
+    },
+    {
+      "file": "images/308619.svg",
+      "sha256": "473bc0ddc6bfd69f83bf3a19d6442b24cb22e8afd093f4fdd7d13386a5ab6aa2",
+      "instructions": "Inspect the task board summary header and listed tasks. The header badge must match the exact number of tasks marked \"Open\" across all tasks in the board, with no contradictory status badges."
+    },
+    {
+      "file": "images/355292.svg",
+      "sha256": "972a151daed7dc21f09dfb0fa63e4dff93b98fe27d038855f24715a440480848",
+      "instructions": "Inspect the task board summary header and listed tasks. The header badge must match the exact number of tasks marked \"Open\" across all tasks in the board, with no contradictory status badges."
+    },
+    {
+      "file": "images/566968.svg",
+      "sha256": "1b771ff9cfb653464af2d08ea5d4f5a34cbfc84c1448e465afefe2435299f8c4",
+      "instructions": "Inspect the \"Confirm Booking\" button and the appointment time line directly above it. Both the time text and the entire button (including its full border and label) must be completely visible and unobstructed above the bottom footer bar."
+    },
+    {
+      "file": "images/653239.svg",
+      "sha256": "780751542ec69e8f7c970a79e1fc3cf93775e2d39ef2e2bbc19219f43f1edcec",
+      "instructions": "Inspect the \"Confirm Booking\" button and the appointment time line directly above it. Both the time text and the entire button (including its full border and label) must be completely visible and unobstructed above the bottom footer bar."
+    },
+    {
+      "file": "images/689797.svg",
+      "sha256": "dc1cb8905e3bc2c271b5175fee32bd8b1cfb9476ed78b3bb00b7f4fde4342922",
+      "instructions": "Inspect the policy document header and version panel. The open document must be verified as the latest \"Current\" version, with no superseded-version warning banner and with the matching version highlighted as Current in the version list."
+    },
+    {
+      "file": "images/693563.svg",
+      "sha256": "d687af7a5e5219268efc36f89ce6c2b65c5db940abf19b75a48131a6425c673e",
+      "instructions": "Inspect the workspace navigation bar and main panel. The active sidebar tab, the top environment badge, and the main panel heading and environment label must all match the same section and environment (\"Staging\" vs \"Production\")."
+    },
+    {
+      "file": "images/735536.svg",
+      "sha256": "89523cacb6623c0208a4b9003695ec39e4cfb1470930ce71e74d11fd58647ed5",
+      "instructions": "Inspect the \"Confirm Booking\" button and the appointment time line directly above it. Both the time text and the entire button (including its full border and label) must be completely visible and unobstructed above the bottom footer bar."
+    },
+    {
+      "file": "images/764611.svg",
+      "sha256": "3ddb5457bfaa70ef4f7ff7c841688168b2e2ff3db8e2f089da2a4c651698e26f",
+      "instructions": "Inspect the policy document header and version panel. The open document must be verified as the latest \"Current\" version, with no superseded-version warning banner and with the matching version highlighted as Current in the version list."
+    },
+    {
+      "file": "images/848922.svg",
+      "sha256": "12c50ac20ce1ce1b1d73025921e539d0c60225fcbd1579d50566c8369a5de023",
+      "instructions": "Inspect the policy document header and version panel. The open document must be verified as the latest \"Current\" version, with no superseded-version warning banner and with the matching version highlighted as Current in the version list."
+    },
+    {
+      "file": "images/871051.svg",
+      "sha256": "84262e9b06cb004fbb3c4a054b9b0b7b70a72a2a3d9dd5b8a4ee29375c20b46c",
+      "instructions": "Inspect the workspace navigation bar and main panel. The active sidebar tab, the top environment badge, and the main panel heading and environment label must all match the same section and environment (\"Staging\" vs \"Production\")."
+    },
+    {
+      "file": "images/925164.svg",
+      "sha256": "6aea8f7b98866d74e965fe4d77b003cbab6b03fa94d127426611f2cc6ac0f27b",
+      "instructions": "Inspect the task board summary header and listed tasks. The header badge must match the exact number of tasks marked \"Open\" across all tasks in the board, with no contradictory status badges."
+    }
+  ]
+}

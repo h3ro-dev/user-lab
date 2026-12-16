@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="260" viewBox="0 0 420 260">
+  <rect x="0" y="0" width="420" height="260" fill="#f1f5f9"/>
+  <rect x="16" y="14" width="388" height="232" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="16" y="14" width="388" height="44" rx="8" fill="#f8fafc"/>
+  <line x1="16" y1="58" x2="404" y2="58" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="32" y="41" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">Cedar Docs · Refund Policy</text>
+  <rect x="304" y="25" width="86" height="22" rx="5" fill="#e2e8f0" stroke="#cbd5e1"/>
+  <text x="347" y="40" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#475569">Versions ›</text>
+  <text x="32" y="84" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">Compact reader view · Version panel collapsed</text>
+  <text x="32" y="114" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1e293b">Standard 14-day return window applies to</text>
+  <text x="32" y="133" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1e293b">unused hardware and standard subscription</text>
+  <text x="32" y="152" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1e293b">add-ons submitted through the self-serve</text>
+  <text x="32" y="171" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1e293b">portal prior to renewal.</text>
+  <text x="32" y="206" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#94a3b8">Open Versions panel to inspect revision status.</text>
+</svg>

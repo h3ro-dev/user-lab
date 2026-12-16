@@ -13,6 +13,7 @@
     "lab": "node cli.mjs",
     "demo": "node cli.mjs --app examples/retry.json --shots",
     "browsers": "playwright install chromium firefox webkit",
+    "visual": "node scripts/visual-decisions.mjs",
     "calibrate": "node scripts/calibrate.mjs",
     "test": "node --test tests/*.test.mjs",
     "recovery": "playwright test tests/recovery/reservation.spec.mjs --browser=all --workers=3 --fully-parallel --reporter=list --output=test-results/recovery"

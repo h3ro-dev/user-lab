@@ -48,7 +48,15 @@ test('the console learns, displays a saved journey, and replays it without a pro
   await expect(page.getByLabel('Application')).toHaveValue('example-learning.json');
   const exploration = page.getByRole('combobox',{name:'Exploration',exact:true});
   const reviewer = page.getByRole('combobox',{name:'Visual review',exact:true});
+  await exploration.selectOption('openrouter');
+  await reviewer.selectOption('gemini');
+  await expect(page.getByRole('checkbox',{name:/OpenRouter model google\/gemini-decision-2/})).toBeVisible();
+  await expect(page.getByRole('checkbox',{name:/Visual review can send a screenshot to Gemini Decision 2/})).toBeVisible();
+  const model=page.getByRole('combobox',{name:'OpenRouter model',exact:true});
+  await model.selectOption('nace-ai/drex-max');
+  await expect(page.getByRole('checkbox',{name:/OpenRouter model nace-ai\/drex-max/})).toBeVisible();
   await exploration.selectOption('consult');
+  await expect(model).toBeHidden();
   await expect(page.getByRole('checkbox',{name:/Gemini and Jev, plus OpenAI when they disagree/})).toBeVisible();
   await expect(page.getByRole('checkbox',{name:/I’m using synthetic data/})).not.toBeChecked();
   await reviewer.selectOption('jev');

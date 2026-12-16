@@ -60,7 +60,14 @@ function renderSelection() {
   const hosted = mode === 'learn' && (provider.value !== 'offline' || reviewer.value !== 'off');
   byId('consent').hidden = !hosted;
   const recipients = provider.value === 'consult' ? 'Gemini and Jev, plus OpenAI when they disagree' : provider.selectedOptions[0].textContent;
+  const routes = data.routes ?? {};
+  const selected = [provider.value,reviewer.value];
+  byId('routerChoice').hidden = !selected.includes('openrouter');
   byId('hosted-details').textContent = [
+    (selected.includes('gemini') || provider.value === 'consult') && 'Google model '+routes.google+'.',
+    selected.includes('openrouter') && 'OpenRouter model '+(byId('routerModel').value || routes.openrouter)+'.',
+    routes.openaiRoute === 'openrouter' && (selected.includes('openai') || provider.value === 'consult') && 'Luna uses OpenRouter.',
+    routes.openaiRoute === 'openrouter' && reviewer.value === 'openai' && 'Some images may be refused. Use Jev for focused checks.',
     provider.value !== 'offline' && 'Exploration sends mission text, control labels, and pending checks to '+recipients+'.',
     reviewer.value !== 'off' && 'Visual review can send a screenshot to '+reviewer.selectedOptions[0].textContent+'.',
   ].filter(Boolean).join(' ');
@@ -99,6 +106,10 @@ function renderHistory() {
 
 async function refresh(preferred) {
   data = await request('desk');
+  for(const name of ['provider','reviewer']) {
+    const option=byId(name).querySelector('option[value="gemini"]');
+    option.textContent=data.routes?.google==='gemini-decision-1'?'Gemini Decision 1':'Gemini Decision 2';
+  }
   const selected = preferred || app.value || 'example-learning.json';
   app.replaceChildren(...data.apps.map(entry => new Option(entry.name,entry.id)));
   if (data.apps.some(entry => entry.id === selected)) app.value = selected;
@@ -157,7 +168,7 @@ form.addEventListener('submit', async event => {
       app:app.value,suite:suite.value,program:program.value,
       browsers:fields.getAll('browser'),devices:fields.getAll('device'),
       jobs:Number(fields.get('jobs')),seed:Number(fields.get('seed')),limit:Number(fields.get('limit')),
-      provider:fields.get('provider'),reviewer:fields.get('reviewer'),
+      provider:fields.get('provider'),reviewer:fields.get('reviewer'),routerModel:fields.get('routerModel'),
       hosted:fields.has('hosted'),shots:fields.has('shots'),
     });
     currentId = run.id;

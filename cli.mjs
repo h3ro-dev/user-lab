@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import {parseArgs} from 'node:util';
+import {providerRoutes} from './lib/learning/providers.mjs';
 import {resolve, relative, dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {mkdirSync, existsSync, readdirSync} from 'node:fs';
@@ -18,7 +19,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 const flags = {
   suite:'', browsers:'chromium', devices:'desktop,phone', app:'', only:'', out:'', trace:'failures', shard:'',
   replay:'', program:'', rerun:'', extend:'', compare:'', report:'', merge:'', library:'',
-  provider:'offline', reviewer:'off', maxSteps:6,
+  provider:'offline', reviewer:'off', routerModel:'', maxSteps:6,
   jobs:4, seed:42, repeat:1, steps:8, timeout:12000, depth:2, budget:12, iterations:500, vus:8, p95:0, readyMs:0,
 };
 const help = [
@@ -37,8 +38,9 @@ const help = [
   '--steps 8                  actions per simulated session',
   '--budget 12 --depth 2       branch budget and depth for control exploration',
   '--readyMs 0                 optional readiness budget in milliseconds',
-  '--provider offline          offline, gemini, openai, jev, consult',
-  '--reviewer off              off, jev, openai',
+  '--provider offline          offline, gemini, openrouter, openai, jev, consult',
+  '--routerModel <id>          OpenRouter Decisions model for this run',
+  '--reviewer off              off, jev, gemini, openrouter, openai',
   '--maxSteps 6                action budget for each learning mission',
   '--library .user-lab/programs local program library, or off',
   '--program file.json         replay a compiled journey without a model',
@@ -71,8 +73,8 @@ async function main() {
     }
   }
   if (!['all','failures','retry','off'].includes(o.trace)) throw Error('Unknown trace mode.');
-  if (!['offline','gemini','openai','jev','consult'].includes(o.provider)) throw Error('Unknown exploration provider.');
-  if (!['off','openai','jev'].includes(o.reviewer)) throw Error('Unknown visual reviewer.');
+  if (!['offline','gemini','openrouter','openai','jev','consult'].includes(o.provider)) throw Error('Unknown exploration provider.');
+  if (!['off','openai','jev','gemini','openrouter'].includes(o.reviewer)) throw Error('Unknown visual reviewer.');
   if ([o.report,o.rerun,o.replay,o.merge,o.extend,o.program].filter(Boolean).length > 1) {
     throw Error('Choose one of --report, --rerun, --replay, --extend, --merge, and --program.');
   }
@@ -121,6 +123,10 @@ async function main() {
   const selection = continuation ?? (records ? {jobs:records.map(r => r.job), lanes:[], load:[]} : plan(o,app,program));
   if (program || (records?.length && records.every(record => record.job.suite === 'program'))) o.suite = 'program';
   if (selection.jobs.some(job => job.suite === 'learn')) {
+    const routes=providerRoutes(), selected=[o.provider,o.reviewer];
+    if(selected.includes('gemini')||o.provider==='consult')console.log('Google model',routes.google);
+    if(selected.includes('openrouter'))console.log('OpenRouter model',o.routerModel||routes.openrouter);
+    if(selected.includes('openai')||o.provider==='consult')console.log('OpenAI route',routes.openaiRoute);
     if (o.provider !== 'offline') {
       const recipients = o.provider === 'consult' ? 'Gemini and Jev, plus OpenAI when they disagree' : o.provider;
       console.log('Hosted exploration shares the mission, control labels and pending checks with '+recipients+'. Use synthetic data.');

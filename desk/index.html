@@ -58,14 +58,28 @@
           <div class="providers" id="providers">
             <div class="row">
               <label for="provider">Exploration<select name="provider" id="provider">
-                <option value="offline">Offline</option><option value="gemini">Gemini</option>
+                <option value="offline">Offline</option><option value="gemini">Gemini Decision 2</option>
+                <option value="openrouter">OpenRouter Decisions</option>
                 <option value="openai">OpenAI</option><option value="jev">Jev</option>
                 <option value="consult">Consult · Gemini and Jev</option>
               </select></label>
               <label for="reviewer">Visual review<select name="reviewer" id="reviewer">
-                <option value="off">Off</option><option value="openai">OpenAI</option><option value="jev">Jev</option>
+                <option value="off">Off</option><option value="gemini">Gemini Decision 2</option>
+                <option value="openrouter">OpenRouter Decisions</option><option value="openai">OpenAI</option><option value="jev">Jev</option>
               </select></label>
             </div>
+            <label id="routerChoice" for="routerModel" hidden>OpenRouter model<select id="routerModel" name="routerModel">
+              <option value="">Configured model</option>
+              <option value="google/gemini-decision-2">Google Gemini Decision 2</option>
+              <option value="nace-ai/drex-max">Nace Drex Max</option>
+              <option value="nace-ai/drex-max-v2">Nace Drex Max v2</option>
+              <option value="nace-ai/drex-max-finance">Nace Drex Max Finance</option>
+              <option value="baseten/mammoth-1">Baseten Mammoth 1</option>
+              <option value="baseten/bison-1">Baseten Bison 1</option>
+              <option value="perplexity/pplx-decider-v1.3:free">Perplexity Decider 1.3 · Free</option>
+              <option value="liquid/d1.3-ultra">Liquid d1.3 Ultra</option>
+              <option value="microsoft/microsoft-decision-1.1">Microsoft Decision 1.1</option>
+            </select></label>
             <label class="consent" id="consent" hidden>
               <input type="checkbox" name="hosted">
               <span><span id="hosted-details"></span> I’m using synthetic data.</span>
