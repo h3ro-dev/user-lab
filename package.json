@@ -15,7 +15,7 @@
     "browsers": "playwright install chromium firefox webkit",
     "visual": "node scripts/visual-decisions.mjs",
     "calibrate": "node scripts/calibrate.mjs",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --test --test-concurrency=4 tests/*.test.mjs",
     "recovery": "playwright test tests/recovery/reservation.spec.mjs --browser=all --workers=3 --fully-parallel --reporter=list --output=test-results/recovery"
   },
   "dependencies": {

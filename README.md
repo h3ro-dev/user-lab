@@ -116,6 +116,8 @@ Run results record elapsed time and status for browser startup, screen readiness
 
 In a JSON journey a reload step can include a `ready` locator. That records both document readiness and when the selected control becomes visible. Code-based journeys can use `action(name, work)`, `screen(name, check)`, and `reload(check, name)` to measure specific outcomes. Use static names such as `cart.saved`.
 
+For a learned journey, `learning.observations` shows the sample count, observation budget, longest read and causes of any unavailable reads. A late confirmation or an unavailable observation alone raises a harness issue. If another expectation found a visible mismatch in the same sample, the mismatch remains a verification failure. A passing second attempt never replaces the original failure.
+
 Timing phase records contain identifiers, durations, and status. The full run bundle can also include page paths, control labels, error messages, screenshots, traces, and replay steps. Review those artifacts before sharing a bundle, and keep credentials in the environment or a local Playwright storage state file.
 
 [MIT License](LICENSE) · [Contributing](CONTRIBUTING.md)
