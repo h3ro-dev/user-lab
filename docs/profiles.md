@@ -43,6 +43,16 @@ Use `{{input}}` for data varied by `--suite variants`. Use `inputs` to supply a 
 
 Common actions include `tap`, `click`, `fill`, `press`, `check`, `select`, `hover`, `focus`, `reload` and `back`. Common checks include `visible`, `hidden`, `text`, `value`, `url`, `checked`, `enabled`, `focused`, and `hittable`. `track` stores a nearby control’s position before an action, and `steady` checks its position afterwards.
 
+Use `uncoveredText` in a scripted journey when a floating button or other interactive control might obscure a specific text label. Give each checkpoint a stable `id`, and supply a `selector` that matches one element on that screen.
+
+```json
+{"do":"uncoveredText","id":"published-hours","selector":"#gallery-window"}
+```
+
+Place the check after the screen is ready. The probe samples rendered character centers in the current viewport, even when the text extends beyond the label's box. It fails when another control wins hit-testing at a sample or when no text can be sampled. The probe skips text with `pointer-events: none` and cannot detect overlays that ignore pointer input. Use a screenshot to check those cases and separate expectations for clipping, content, or readability.
+
+The case data records the checkpoint ID and the counts of checked and covered samples. Existing failure screenshots and traces can include the page. The probe does not store sampled text, selectors, coordinates, or image data.
+
 ## Missions
 
 A mission states the goal and lists checks the browser can verify. An `allow` list scopes the exploration controls and defines explicit fill values. For offline mode, available unvisited choices are considered in list order. A hosted explorer can choose among available actions within the same run budget.
