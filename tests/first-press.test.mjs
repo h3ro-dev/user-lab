@@ -5,6 +5,7 @@ import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
 import {chromium,expect,firefox,webkit} from '@playwright/test';
 import {runCase,write} from '../lib/browser.mjs';
+import {candidates,inspect} from '../lib/learning/controls.mjs';
 import {customJourney,customSteps,project} from '../lib/custom.mjs';
 
 const origin = 'http://user-lab.test';
@@ -26,6 +27,10 @@ const visibilityFixtures = {
   '/transparent-target': fixture({})+'<style>.slot {opacity:0}</style>',
   '/invisible-layer': fixture({covered:true})+'<style>#message {opacity:0}</style>',
   '/transparent-ancestor': fixture({})+'<style>body {opacity:0}</style>',
+  '/filtered-target': fixture({})+'<style>.slot {filter:opacity(0%)}</style>',
+  '/filtered-ancestor': fixture({})+'<style>body {filter:brightness(2) opacity(0)}</style>',
+  '/show-filtered-result': fixture({}).replace('href="/done"','href="/filtered-result"'),
+  '/filtered-result': '<main style="filter:opacity(0%)"><h1>Pickup details</h1></main>',
   '/show-transparent-result': fixture({}).replace('href="/done"','href="/transparent-result"'),
   '/transparent-result': '<h1 style="opacity:0">Pickup details</h1>',
   '/show-offscreen-result': fixture({}).replace('href="/done"','href="/offscreen-result"'),
@@ -122,7 +127,7 @@ for (const engine of [chromium,firefox,webkit]) {
           assert.equal(await page.locator('#message').isVisible(),false);
         });
 
-        for (const path of ['/transparent-target','/transparent-ancestor']) {
+        for (const path of ['/transparent-target','/transparent-ancestor','/filtered-target','/filtered-ancestor']) {
           await t.test(device+' does not press '+path.slice(1), async () => {
             await page.goto(origin+path);
             await page.evaluate(() => {
@@ -138,7 +143,7 @@ for (const engine of [chromium,firefox,webkit]) {
           });
         }
 
-        for (const path of ['/transparent-result','/offscreen-result']) {
+        for (const path of ['/transparent-result','/offscreen-result','/filtered-result']) {
           await t.test(device+' rejects '+path.slice(1)+' after navigation', async () => {
             const result = await run('/show'+path.replace('/','-'));
             await assert.rejects(result.done,{labType:'First press'});
@@ -146,6 +151,24 @@ for (const engine of [chromium,firefox,webkit]) {
             assert.equal(new URL(page.url()).pathname,path);
           });
         }
+
+        await t.test(device+' excludes filtered controls from discovery and outcome checks', async () => {
+          const link={role:'link',name:'Pickup'};
+          await page.goto(origin+'/filtered-ancestor');
+          assert.equal(await inspect(page,link),'transparent');
+          assert.deepEqual(await candidates(page,[link],[]),[]);
+          await page.locator('body').evaluate(el=>el.style.filter='contrast(1) opacity(90%)');
+          assert.equal(await inspect(page,link),null);
+          assert.equal((await candidates(page,[link],[])).length,1);
+        });
+
+        await t.test(device+' accepts a visible control and a nonzero opacity filter',async () => {
+          await page.goto(origin+'/');
+          await page.locator('body').evaluate(el=>el.style.filter='contrast(1) opacity(90%)');
+          const lab=toolsFor(page,device);
+          await customSteps(lab,[step]);
+          assertEvidence(lab,'intended','visible');
+        });
 
         await t.test(device+' accepts an outcome that fades in from zero opacity', async () => {
           await page.goto(origin+'/fade-in-result');

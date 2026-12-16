@@ -48,6 +48,38 @@ test('Unavailable observations stay distinct from a visible product mismatch, in
   }
 });
 
+test('A stalled sign-in form stays unverified even when a later replay sees all four controls',async()=>{
+  const checks=[
+    {testId:'email',hittable:true},{testId:'error',text:'valid email address'},
+    {testId:'submit',enabled:true},{testId:'resume'}
+  ];
+  let stalled=true;
+  const page={getByTestId:()=>({
+    count:async()=>1,isVisible:async()=>true,isEnabled:async()=>true,
+    evaluate:async()=>{
+      if(!stalled)return null;
+      await delay(15);
+      throw Error('Timeout reading synthetic form');
+    }
+  })};
+  let first;
+  await assert.rejects(replay({page,program:{...program,expect:checks,timeoutMs:2}}),err=>{
+    first=err.summary;
+    assert.equal(err.labType,'Harness');
+    assert.deepEqual(first.observations[0].faults,{timeout:4});
+    assert.ok(first.observations[0].overrunMs>0);
+    assert.equal(first.observations[0].samples,1);
+    return true;
+  });
+  stalled=false;
+  const {summary}=await replay({page,program:{...program,expect:checks}});
+  assert.equal(summary.status,'pass');
+  assert.equal(first.status,'fail');
+  assert.deepEqual(first.checks.map(row=>row.fault),['timeout','timeout','timeout','timeout']);
+  assert.ok(summary.checks.every(row=>row.ok));
+  assert.equal(summary.checks.length,4);
+});
+
 test('A late affirmative read cannot turn an unmeasured deadline into a pass',async()=>{
   const page=pageFor(async()=>{await delay(25);return null});
   await assert.rejects(replay({page,program:{...program,timeoutMs:4}}),err=>{
