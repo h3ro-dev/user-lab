@@ -49,7 +49,7 @@ Use `firstPress` when the first physical press matters, such as opening a tab wh
 {"do":"firstPress","id":"open-pickup","role":"tab","name":"Pickup","ready":{"role":"heading","name":"Pickup details"}}
 ```
 
-Place the target's center in the current viewport and put the step at the point where the user would press. User Lab sends one mouse click or emulated touch at that center without scrolling or waiting for the target to become clickable. The visible result must be absent or hidden before the press and appear in the viewport afterwards. A press delivered to a different element fails even if that element dismisses itself. The visible outcome can be on a newly navigated page.
+Place the target's center in the current viewport and put the step at the point where the user would press. User Lab sends one mouse click or emulated touch at that center without scrolling or waiting for the target to become clickable. The result must come into view after the press. A target with zero opacity, including an invisible ancestor, is unavailable. A result at zero opacity may fade in, and it must be visible within the viewport to count. A press delivered to a different element fails even if that element dismisses itself. The visible outcome can be on a newly navigated page.
 
 Case data records the checkpoint ID, gesture, landing category and whether the expected result appeared. The checkpoint does not store locators, coordinates or page text. Existing screenshots and traces can include the page.
 

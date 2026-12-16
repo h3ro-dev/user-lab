@@ -22,12 +22,28 @@ function fixture({covered, idle, visible}) {
     ${visible?'<h1>Pickup details</h1>':''}`;
 }
 
+const visibilityFixtures = {
+  '/transparent-target': fixture({})+'<style>.slot {opacity:0}</style>',
+  '/invisible-layer': fixture({covered:true})+'<style>#message {opacity:0}</style>',
+  '/transparent-ancestor': fixture({})+'<style>body {opacity:0}</style>',
+  '/show-transparent-result': fixture({}).replace('href="/done"','href="/transparent-result"'),
+  '/transparent-result': '<h1 style="opacity:0">Pickup details</h1>',
+  '/show-offscreen-result': fixture({}).replace('href="/done"','href="/offscreen-result"'),
+  '/offscreen-result': '<h1 style="position:absolute;left:-3200px;top:24px">Pickup details</h1>',
+  '/fade-in-result': `${fixture({}).replace('href="/done"',`href="#details" onclick="event.preventDefault();document.querySelector('#details').classList.add('shown')"`)}
+    <style>
+      #details {margin-top:120px;opacity:0;transition:opacity 120ms linear}
+      #details.shown {opacity:1}
+    </style>
+    <h1 id="details">Pickup details</h1>`,
+};
+
 function serveFixture(page) {
   return page.route(origin+'/**', route => {
     const path = new URL(route.request().url()).pathname;
-    const body = path==='/done'
+    const body = visibilityFixtures[path] ?? (path==='/done'
       ? '<h1>Pickup details</h1>'
-      : fixture({covered:path==='/covered',idle:path==='/idle',visible:path==='/visible'});
+      : fixture({covered:path==='/covered',idle:path==='/idle',visible:path==='/visible'}));
     return route.fulfill({contentType:'text/html',body});
   });
 }
@@ -97,6 +113,50 @@ for (const engine of [chromium,firefox,webkit]) {
         await assert.rejects(existing.done,{labType:'First press',message:/already visible/});
         assertEvidence(existing.lab,'unchecked','already-visible');
         assert.equal(new URL(page.url()).pathname,'/visible');
+
+        await t.test(device+' detects a transparent layer stealing the first press', async () => {
+          const covered = await run('/invisible-layer');
+          await assert.rejects(covered.done,{labType:'First press',message:/landed on another element/});
+          assertEvidence(covered.lab,'other','unchecked');
+          assert.equal(new URL(page.url()).pathname,'/invisible-layer');
+          assert.equal(await page.locator('#message').isVisible(),false);
+        });
+
+        for (const path of ['/transparent-target','/transparent-ancestor']) {
+          await t.test(device+' does not press '+path.slice(1), async () => {
+            await page.goto(origin+path);
+            await page.evaluate(() => {
+              window.addEventListener('pointerdown', event => {
+                if (event.isTrusted) document.body.dataset.physicalPressSeen = 'yes';
+              }, {capture:true});
+            });
+            const lab = toolsFor(page,device);
+            await assert.rejects(customSteps(lab,[step]),{labType:'First press'});
+            assertEvidence(lab,'unavailable','unchecked');
+            assert.equal(new URL(page.url()).pathname,path);
+            assert.equal(await page.locator('body').getAttribute('data-physical-press-seen'),null);
+          });
+        }
+
+        for (const path of ['/transparent-result','/offscreen-result']) {
+          await t.test(device+' rejects '+path.slice(1)+' after navigation', async () => {
+            const result = await run('/show'+path.replace('/','-'));
+            await assert.rejects(result.done,{labType:'First press'});
+            assertEvidence(result.lab,'intended','missing');
+            assert.equal(new URL(page.url()).pathname,path);
+          });
+        }
+
+        await t.test(device+' accepts an outcome that fades in from zero opacity', async () => {
+          await page.goto(origin+'/fade-in-result');
+          const result = page.locator('#details');
+          const lab = toolsFor(page,device);
+          await lab.expect(result).toHaveCSS('opacity','0');
+          await customSteps(lab,[step]);
+          assertEvidence(lab,'intended','visible');
+          await lab.expect(result).toHaveCSS('opacity','1');
+        });
+
       } finally {
         await page.close();
       }
