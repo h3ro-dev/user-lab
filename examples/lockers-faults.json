@@ -1,0 +1,22 @@
+{
+  "name": "Juniper Station covered digits",
+  "revision": "1",
+  "root": "lockers",
+  "ready": {"role":"heading","name":"Find your bike locker"},
+  "flows": {
+    "cover": {
+      "title": "Catch the missing last digit before choosing a locker",
+      "path": "/?mode=cover",
+      "steps": [
+        {"do":"wording","id":"digit","role":"button","name":"Locker B6018","visibleText":"Locker B6018","accessibleName":"Locker B6018"}
+      ]
+    },
+    "shade": {
+      "title": "Catch a colored patch over the other number",
+      "path": "/?mode=shade",
+      "steps": [
+        {"do":"wording","id":"digit","role":"button","name":"Locker B6012","visibleText":"Locker B6012","accessibleName":"Locker B6012"}
+      ]
+    }
+  }
+}
