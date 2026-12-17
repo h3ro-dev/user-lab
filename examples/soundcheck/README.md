@@ -29,6 +29,49 @@ The delayed save happens after the server has stored the first note. Comparing t
 
 You can also release a held reply from the terminal with `list`, `playback` or `save`, depending on the exercise.
 
+## When did the browser decide to save?
+
+Run `node examples/soundcheck/desk.mjs retry-playback queue-on-retry`. Enter “First marker”, load Low tone and press **Retry playback** after the error. The list of saved notes is still empty. Change the note to “Second marker” and press **Save note**. The list shows “First marker”. The faulty browser put the old draft in a queue when you retried the audio. Repeat with `node examples/soundcheck/desk.mjs retry-playback` to see the corrected result.
+
+| Retry queued the old note | Save captured the current note |
+| --- | --- |
+| ![Second marker is in the editor, but history shows First marker.](queue-on-retry.png) | ![After Save the editor is clear and history shows Second marker.](fixed.png) |
+
+The automated check takes the harder case. It leaves the text alone. Both versions show the right words exactly once in history and make just one POST. The browser events reveal the difference.
+
+| Version | First event | Second event | Server |
+| --- | --- | --- | --- |
+| Corrected | Save press | Queued ID A | One note with ID A |
+| Early write | Queued ID A | Save press | One note with ID A |
+
+To use [the observer](../../lib/submission-order.mjs) with another Playwright fixture, emit a signal when the application first queues the request. Use an opaque test ID. The signal needs to come from the queue itself, before any wait for delivery.
+
+```js
+document.dispatchEvent(new CustomEvent('note-queued', {detail:{id:note.id}}));
+```
+
+Start recording before the first interaction. Match the order and the ID to the independent server record.
+
+```js
+import {observeSubmissionOrder} from '../../lib/submission-order.mjs';
+
+const save = page.getByRole('button', {name:'Save note'});
+const order = await observeSubmissionOrder(save, 'note-queued');
+try {
+  await page.getByRole('button', {name:'Retry playback'}).click();
+  await expect(page.getByRole('status', {name:'Playback status'})).toHaveText('Low tone ready');
+  expect(await order.read()).toEqual([]);
+  await save.click();
+  await expect.poll(() => desk.observe().notes.length).toBe(1);
+  const [saved] = desk.observe().notes;
+  expect(await order.read()).toEqual([{kind:'press'}, {kind:'queued', id:saved.id}]);
+} finally {
+  await order.dispose();
+}
+```
+
+The observer follows one mounted button in one document. It records trusted browser clicks on that button, including keyboard activation, and the named queue signals. It ignores scripted clicks. A missing or invalid ID appears as `null`. Use a new observer after navigation or a button replacement. This check requires an instrumented queue. A network log alone cannot establish when the browser decided to write.
+
 ## Run the tests
 
 From the repository root, run `npm ci`, `npm run browsers` and `npm run soundcheck`. Five checks run on desktop and emulated touch in Chromium, Firefox and WebKit. The recording tests compare SHA-256 hashes of the bytes in the player and observe its playback time advancing with sound muted. The list test tracks the original editor, focus, selection range and direction. The two delayed saves cover the same recording and a different one. Both inspect what the server received and the unique ID assigned to each deliberate press.
@@ -39,5 +82,6 @@ Each test attaches a JSON observation to the Playwright result. For a negative c
 USER_LAB_SOUNDCHECK_MODE=play-stale npm run soundcheck -- --grep "late playback"
 USER_LAB_SOUNDCHECK_MODE=reset-on-list npm run soundcheck -- --grep "late list"
 USER_LAB_SOUNDCHECK_MODE=save-on-retry npm run soundcheck -- --grep "retry playback"
+USER_LAB_SOUNDCHECK_MODE=queue-on-retry npm run soundcheck -- --grep "retry playback"
 USER_LAB_SOUNDCHECK_MODE=clear-next npm run soundcheck -- --grep "late save"
 ```
