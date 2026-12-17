@@ -38,6 +38,8 @@ Run `npm run check:study` after installing Node.js 22 or later. The [recount](..
 
 ## Reproduce the failure patterns
 
-After `npm ci` and `npx playwright install chromium firefox webkit`, run `npm run recovery`. The fictional [reservation](../tests/recovery/reservation.spec.mjs), [chat](../tests/recovery/drafts/README.md) and [voice note](../tests/recovery/voice/README.md) examples exercise browser actions, network interruption, reload, storage and receipt identity. They include both working and deliberately broken flows. Inspect the saved observations in `test-results/recovery/`. Use `npm test` for the queue, routing and other runner regressions.
+After `npm ci` and `npx playwright install chromium firefox webkit`, run `npm run recovery`. The fictional [reservation](../tests/recovery/reservation.spec.mjs), [chat](../tests/recovery/drafts/README.md), [voice note](../tests/recovery/voice/README.md) and [gallery](../tests/recovery/outbox/README.md) examples exercise browser actions, network interruption, reload, storage and receipt identity. They include both working and deliberately broken flows. Inspect the saved observations in `test-results/recovery/`. Use `npm test` for the queue, routing and other runner regressions.
+
+In the gallery, a user can submit the exact same words twice on purpose. The second press should create a second caption. A retry of the first press should produce only one. The receipt identifies the submission. The recording belongs to a particular draft. When the first receipt arrives, the original recording should clear while any new recording stays. The browser tests compare the second request with what the server stored and what the user sees.
 
 For a product release, keep the first failed visit, promote the exact inputs and assertions to a replay, and independently run the corrected candidate. For writes, verify the returned identity, the number of records, and the value a user can see after opening the screen again.
