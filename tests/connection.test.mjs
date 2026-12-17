@@ -50,6 +50,13 @@ for (const engine of [chromium, firefox, webkit]) {
     const context = await browser.newContext();
     const page = await context.newPage();
     const other = await context.newPage();
+    const untouched = await other.evaluate(() => {
+      window.received = [];
+      for (const event of ['online','offline']) {
+        window.addEventListener(event, () => window.received.push(event));
+      }
+      return navigator.onLine;
+    });
     const labels = [];
     const run = {page, result:{}, step:(label,fn) => {labels.push(label);return fn();}};
     await page.evaluate(() => {
@@ -65,8 +72,9 @@ for (const engine of [chromium, firefox, webkit]) {
     });
     await customSteps(run, [{...away,note:'Private draft contents'}]);
     assert.equal(await page.evaluate(() => navigator.onLine), false);
-    assert.equal(await other.evaluate(() => navigator.onLine), true);
+    assert.equal(await other.evaluate(() => navigator.onLine), untouched);
     await customSteps(run, [back]);
+    assert.deepEqual(await other.evaluate(() => [navigator.onLine,window.received]),[untouched,[]]);
     assert.deepEqual(await page.evaluate(() => window.log), [
       ['offline',false], 'after offline',
       ['online',true], ['online',true], 'after online', 'after online'
@@ -84,11 +92,17 @@ for (const engine of [chromium, firefox, webkit]) {
     // Start fresh with a browser-provided property. Reload must drop the signal.
     await page.reload();
     assert.equal(await page.evaluate(() => Object.hasOwn(navigator,'onLine')), false);
-    await customSteps(run,[away,away,back]);
+    // A container with networking disabled can start offline.
+    const initial = await page.evaluate(() => navigator.onLine);
+    const switchState = initial ? away : back;
+    const restore = initial ? back : away;
+    await customSteps(run,[switchState,switchState,restore]);
+    assert.equal(await page.evaluate(() => navigator.onLine), initial);
     assert.equal(await page.evaluate(() => Object.hasOwn(navigator,'onLine')), false);
-    await customSteps(run,[away]);
+    await customSteps(run,[switchState]);
+    assert.equal(await page.evaluate(() => navigator.onLine), !initial);
     await page.reload();
-    assert.equal(await page.evaluate(() => navigator.onLine), true);
+    assert.equal(await page.evaluate(() => navigator.onLine), initial);
     assert.equal(await page.evaluate(() => Object.hasOwn(navigator,'onLine')), false);
   });
 }
