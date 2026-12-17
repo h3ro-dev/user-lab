@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dune sound-check desk</title>
+  <style>
+    * { box-sizing:border-box; }
+    :root { color-scheme:light; --ink:#202d28; --pine:#165944; --line:#cdcabb; --paper:#fbf8ef; }
+    body { margin:0; font:1rem/1.5 system-ui,sans-serif; background:var(--paper); color:var(--ink); }
+    main { width:min(92%,960px); margin:0 auto; padding:2rem 0 3rem; }
+    .mast, .bar, .actions { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
+    .mast { justify-content:space-between; border-bottom:1px solid var(--ink); padding-bottom:.85rem; }
+    .mast strong, .index { font-size:.77rem; text-transform:uppercase; letter-spacing:.09em; }
+    .mast small { color:#4c5d54; }
+    h1,h2 { font-family:Georgia,serif; font-weight:500; line-height:1.05; letter-spacing:-.035em; }
+    h1 { margin:1.5rem 0; font-size:clamp(2.45rem,6.4vw,4.75rem); }
+    h2 { margin:.3rem 0 1.2rem; font-size:2.1rem; }
+    p,ol { margin:.6rem 0; }
+    .exercise { display:grid; grid-template-columns:1fr auto; align-items:center; gap:1.25rem; padding:1.3rem; color:white; background:#173e32; }
+    .exercise p { margin:.3rem 0 0; max-width:62ch; }
+    .exercise .index { color:#fcd79b; }
+    .workspace { display:grid; grid-template-columns:1fr 1fr; gap:2.5rem; margin-top:2rem; }
+    section { min-width:0; border-top:1px solid var(--line); padding-top:1.1rem; }
+    .index { color:#795326; }
+    label { display:block; margin:0 0 .45rem; font-weight:650; }
+    select,textarea,button { min-height:44px; border:1px solid #7c8e83; background:#fffef9; padding:.55rem .83rem; border-radius:5px; font:inherit; color:inherit; }
+    select {
+      appearance:none; flex:1 1 9rem; min-width:0; padding-right:2.1rem;
+      background-image:linear-gradient(45deg,transparent 50%,var(--pine) 50%),linear-gradient(135deg,var(--pine) 50%,transparent 50%);
+      background-size:6px 6px; background-position:right 18px center,right 12px center; background-repeat:no-repeat;
+    }
+    @media(forced-colors:active) { select { appearance:auto; } }
+    textarea { width:100%; display:block; min-height:8rem; resize:vertical; margin-bottom:1rem; }
+    button { font-weight:650; color:var(--pine); cursor:pointer; }
+    button:not(:disabled):hover { background:#dfecdf; }
+    button:disabled { background:#e5e5db; color:#59645e; border-color:#d2d7cc; cursor:default; }
+    #load:enabled,#retry:enabled,#save:enabled { background:var(--pine); color:white; border-color:var(--pine); }
+    #release { background:#ffda9a; color:#30240f; border-color:transparent; }
+    #release:disabled { background:#d3dccf; }
+    :focus-visible { outline:3px solid #cd6e13; outline-offset:3px; }
+    button:enabled:hover { filter:brightness(.94); }
+    .wave { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:1rem; background:#f0e8d5; padding:.6rem 1rem; margin:.95rem 0; color:#794716; }
+    .wave svg { width:100%; height:45px; }
+    .wave span { font-variant-numeric:tabular-nums; font-weight:600; }
+    audio { display:block; width:100%; max-width:100%; margin:.6rem 0; }
+    ol { padding-left:1.5rem; overflow-wrap:anywhere; }
+    li { padding:.65rem 0; border-top:1px solid var(--line); }
+    [hidden],ol:empty { display:none; }
+    [role=status] { color:#475749; font-size:.93rem; }
+    [role=alert] { color:#942f19; font-weight:650; }
+    @media(max-width:760px) {
+      main { padding-top:1.1rem; }
+      .workspace,.exercise { grid-template-columns:1fr; gap:1.3rem; }
+      .workspace { margin-top:1.3rem; }
+      .exercise { gap:.85rem; padding:1rem; }
+      .exercise button { justify-self:start; }
+      h1 { margin:1.1rem 0; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="mast"><strong>User Lab &nbsp; / &nbsp; Field recordings</strong><small>Synthetic audio · No microphone</small></header>
+    <h1>Dune sound check</h1>
+    <aside class="exercise" aria-label="Experiment">
+      <div><span class="index" id="exercise-title"></span><p id="instructions"></p></div>
+      <button id="release" type="button" disabled>Release reply</button>
+    </aside>
+    <div class="workspace">
+      <section aria-labelledby="recordings">
+        <span class="index">01 / Listen</span>
+        <h2 id="recordings">Recordings</h2>
+        <label for="selected">Recording</label>
+        <div class="bar">
+          <select id="selected" disabled></select>
+          <button id="refresh" type="button" disabled>Refresh list</button>
+        </div>
+        <p id="list-status" role="status" aria-label="List status">Loading recordings</p>
+        <div class="wave">
+          <svg viewBox="0 0 240 48" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 24H240" stroke="currentColor" opacity=".25"/>
+            <path id="waveform" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <span id="frequency"></span>
+        </div>
+        <div class="actions">
+          <button id="load" type="button" disabled>Load playback</button>
+          <button id="retry" type="button" hidden>Retry playback</button>
+          <button id="play" type="button" disabled>Play recording</button>
+        </div>
+        <audio id="player" controls aria-label="Recording playback" hidden></audio>
+        <p id="play-status" role="status" aria-label="Playback status">Choose a recording</p>
+        <p id="play-error" role="alert" hidden>Playback unavailable. You can retry the recording.</p>
+      </section>
+      <section aria-labelledby="notes">
+        <span class="index">02 / Annotate</span>
+        <h2 id="notes">Sound-check note</h2>
+        <form>
+          <label for="draft">Draft note</label>
+          <textarea id="draft" rows="4" maxlength="400" placeholder="What do you hear?"></textarea>
+          <button id="save" type="submit" disabled>Save note</button>
+        </form>
+        <p id="save-status" role="status" aria-label="Save status"></p>
+        <ol id="history" aria-label="Saved notes"></ol>
+      </section>
+    </div>
+  </main>
+  <script>
+    const mode = '__MODE__';
+    const get = id => document.getElementById(id);
+    const select = get('selected'), player = get('player'), draft = get('draft');
+    const load = get('load'), retry = get('retry'), play = get('play'), save = get('save');
+    const playStatus = get('play-status'), playError = get('play-error'), listStatus = get('list-status');
+    let generation = 0, draftGeneration = 0, audioUrl, saving = false;
+
+    const scenario = '__SCENARIO__', release = get('release');
+    const [title, instructions] = {
+      'late-playback':['Delayed audio','Load the low tone. Switch to the high tone, load it and press Play recording. Release the first reply. You should still hear the high tone.'],
+      'late-list':['Delayed list','Refresh the list. Choose High tone and type a note. Release the reply. The high tone should stay selected and your words should remain in the editor.'],
+      'late-save':['Delayed save','Save a note, then erase it and type the same words again. Release the reply. Your new draft should stay in the editor.'],
+      'retry-playback':['Playback unavailable','Write a draft, then load Low tone. Retry playback after the error. Your draft should stay unsent.'],
+    }[scenario];
+    get('exercise-title').textContent = title;
+    get('instructions').textContent = instructions;
+    release.hidden = scenario === 'retry-playback';
+    let offered = false;
+    function offerReply(kind) {
+      if (scenario !== kind || offered) return;
+      offered = true;
+      release.disabled = false;
+    }
+    release.addEventListener('click', async () => {
+      release.disabled = true;
+      try {
+        const response = await fetch('/demo/release', {method:'POST'});
+        if (!response.ok) throw Error();
+        release.textContent = 'Reply released';
+      } catch {
+        release.disabled = false;
+        release.textContent = 'Try release again';
+      }
+    });
+
+    function drawTone() {
+      const hz = Number(select.selectedOptions[0]?.dataset.hz);
+      if (!hz) return;
+      get('frequency').textContent = hz + ' Hz';
+      // Show the same 20 ms window at each frequency.
+      const points = Array.from({length:241}, (_, x) =>
+        x + ' ' + (24 - 18 * Math.sin(2 * Math.PI * hz * .02 * x / 240)).toFixed(2));
+      get('waveform').setAttribute('d', 'M' + points.join(' L'));
+    }
+
+    function updateSave() {
+      save.disabled = saving || !select.value || !draft.value.trim();
+    }
+
+    function resetPlayback() {
+      generation++;
+      drawTone();
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+      player.hidden = true;
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+      audioUrl = undefined;
+      play.disabled = true;
+      retry.hidden = true;
+      playError.hidden = true;
+      playStatus.textContent = 'Ready to load playback';
+    }
+
+    async function refreshList(initial = false) {
+      listStatus.textContent = 'Refreshing recordings';
+      get('refresh').disabled = true;
+      if (!initial) offerReply('late-list');
+      const tracks = await fetch('/tracks').then(response => response.json());
+      const current = select.value;
+      select.replaceChildren(...tracks.map(track => {
+        const option = new Option(track.name, track.id);
+        option.dataset.hz = track.hz;
+        return option;
+      }));
+      if (!initial && mode === 'reset-on-list') {
+        draft.value = '';
+        // A stale list applies its old default instead of the current choice.
+        select.value = 'low';
+      } else if (tracks.some(track => track.id === current)) select.value = current;
+      if (select.value !== current) {
+        draftGeneration++;
+        resetPlayback();
+      }
+      select.disabled = load.disabled = get('refresh').disabled = false;
+      listStatus.textContent = 'Recordings ready';
+      updateSave();
+    }
+
+    async function loadPlayback() {
+      const id = select.value, name = select.selectedOptions[0].text, started = ++generation;
+      retry.hidden = true;
+      playError.hidden = true;
+      playStatus.textContent = 'Loading ' + name;
+      if (id === 'low') offerReply('late-playback');
+      const isCurrent = () => generation === started && select.value === id;
+      try {
+        const response = await fetch('/audio?id=' + encodeURIComponent(id));
+        if (!response.ok) throw Error('Playback unavailable');
+        const bytes = await response.blob();
+        if (!isCurrent() && mode !== 'play-stale') return;
+        if (audioUrl) URL.revokeObjectURL(audioUrl);
+        audioUrl = URL.createObjectURL(bytes);
+        player.src = audioUrl;
+        player.hidden = false;
+        play.disabled = false;
+        playStatus.textContent = name + ' ready';
+      } catch {
+        if (!isCurrent()) return;
+        retry.hidden = false;
+        playError.hidden = false;
+        playStatus.textContent = 'Playback unavailable';
+      } finally {
+        document.dispatchEvent(new CustomEvent('audio-read-processed',{detail:id}));
+      }
+    }
+
+    async function saveNote() {
+      if (save.disabled) return;
+      const note = {id:crypto.randomUUID(), recordingId:select.value, text:draft.value};
+      const sentGeneration = draftGeneration;
+      saving = true;
+      get('save-status').textContent = 'Waiting for confirmation';
+      offerReply('late-save');
+      updateSave();
+      try {
+        const response = await fetch('/notes',{method:'POST',body:JSON.stringify(note)});
+        if (!response.ok) throw Error('Could not save the note');
+        const row = document.createElement('li');
+        row.textContent = note.text + ' · ' + (note.recordingId === 'low' ? 'Low tone' : 'High tone');
+        get('history').append(row);
+        get('save-status').textContent = draftGeneration === sentGeneration ? 'Note saved' : 'Previous note saved. Your current draft is still open.';
+        if (mode === 'clear-next' ? draft.value === note.text : draftGeneration === sentGeneration) draft.value = '';
+      } catch {
+        get('save-status').textContent = 'Note was not saved';
+      } finally { saving = false; updateSave(); }
+    }
+
+    select.addEventListener('change', () => { draftGeneration++; resetPlayback(); updateSave(); });
+    draft.addEventListener('input', () => { draftGeneration++; updateSave(); });
+    get('refresh').addEventListener('click', () => refreshList());
+    load.addEventListener('click', loadPlayback);
+    retry.addEventListener('click', () => { if (mode === 'save-on-retry') saveNote(); loadPlayback(); });
+    play.addEventListener('click', async () => {
+      try { await player.play(); }
+      catch { playError.hidden = false; }
+    });
+    document.querySelector('form').addEventListener('submit', event => { event.preventDefault(); saveNote(); });
+    refreshList(true);
+  </script>
+</body>
+</html>

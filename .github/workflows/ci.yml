@@ -25,6 +25,7 @@ jobs:
       - run: npm run check:study
       - run: npm run recovery
       - run: npm run confirmation
+      - run: npm run soundcheck
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -32,6 +33,7 @@ jobs:
           path: |
             test-results/recovery
             test-results/confirmation
+            test-results/soundcheck
           if-no-files-found: ignore
           retention-days: 7
       - run: npm run lab -- --app examples/learning.json --suite learn --out runs/demo --shots --library off
