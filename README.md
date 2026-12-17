@@ -70,7 +70,7 @@ npx playwright install chromium firefox webkit
 npm run recovery
 ```
 
-The recovery suite runs 72 checks in Chromium, Firefox and WebKit across desktop and touch layouts. Some tests deliberately select faulty versions of the app. They pass only when the expected defect is observed. Neither example needs a model or API key.
+The recovery suite runs 108 checks in Chromium, Firefox and WebKit across desktop and touch layouts. Some tests deliberately select faulty versions of the app. They pass only when the expected defect is observed. All three examples run locally without a model or API key.
 
 ### Reservation recovery
 
@@ -92,6 +92,10 @@ Each case records its checks and server observations in `test-results/recovery/`
 ### Two devices and a delayed receipt
 
 Run `npm run recovery:drafts` for the 24 chat checks. [Try the two-device example](tests/recovery/drafts/README.md) to hold a reply while you attach a file or type on a second device. The test matches the receipt to a submission ID, preserves the next draft and its attachment through reload, and checks the file bytes and message history after sending. It also verifies focus and cursor position while a reply arrives.
+
+### A recording that comes back after Send
+
+Run `npm run recovery:voice` for the 36 [field note checks](tests/recovery/voice/README.md). The first save reaches the server. Its reply goes missing. Reload, then type new words or attach a second sound before the original receipt arrives. The old warning should disappear. Your new work should stay, even when the server reuses the upload ID. The demo generates the sounds locally and never opens the microphone.
 
 ### What changed in the runner
 

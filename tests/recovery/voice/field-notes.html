@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wetland field notes</title>
+  <style>
+    body { margin: 0; background: #f3f6ed; color: #213525; font: 1rem/1.5 system-ui, sans-serif; }
+    main { max-width: 40rem; margin: 0 auto; padding: clamp(.75rem, 3vw, 2rem); }
+    h1 { margin: .4rem 0; font: bold clamp(1.8rem, 5vw, 2.8rem)/1.15 Georgia, serif; }
+    section { margin: 1rem 0; padding: clamp(.8rem, 3vw, 1.4rem); border: 1px solid #b5c5af; border-radius: .75rem; background: white; }
+    h2 { margin: 0 0 .55rem; font-size: 1.23rem; }
+    p { margin: .35rem 0; }
+    label { color: #455841; font-size: .95rem; }
+    textarea { display: block; box-sizing: border-box; width: 100%; margin: .3rem 0 .45rem; padding: .55rem; border: 1px solid #67836b; border-radius: .35rem; font: inherit; }
+    button { padding: .4rem .65rem; font: inherit; font-weight: 600; min-height: 44px; margin: .25rem .25rem .25rem 0; color: #274d39; background: #eef5ed; border: 1px solid #67836b; border-radius: .4rem; cursor: pointer; }
+    button[aria-pressed=true], #send:enabled { background: #1c543d; color: white; }
+    button:disabled { cursor: default; color: #606a62; border-color: #acb6ae; background: #f4f6f4; }
+    button:enabled:hover { box-shadow: 0 0 0 2px #347854; }
+    :focus-visible { outline: 3px solid #195eac; outline-offset: 3px; }
+    audio { display: block; box-sizing: border-box; width: 100%; max-width: 19rem; margin: .5rem 0; }
+    audio[hidden] { display: none; }
+    li { overflow-wrap: anywhere; padding-bottom: .5rem; }
+    [role=alert] { color: #713306; font-weight: 600; background: #fff2db; padding: .7rem; border-left: 4px solid #a95510; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Wetland field notes</h1>
+    <p>Save a note with a sample sound. The first reply will go missing.</p>
+    <section aria-labelledby="editor-title">
+      <h2 id="editor-title">New observation</h2>
+      <label for="note">Observation</label>
+      <textarea id="note" rows="3"></textarea>
+      <button type="button" data-sample="creek">Use creek clip</button>
+      <button type="button" data-sample="rain">Use rain clip</button>
+      <p id="attachment">No recording attached</p>
+      <audio id="preview" aria-label="Draft recording" controls hidden></audio>
+      <button id="send" type="button">Save note</button>
+      <p id="warning" role="alert" hidden>Could not confirm the save. Your draft is still here.</p>
+    </section>
+    <section aria-labelledby="history-title">
+      <h2 id="history-title">Saved observations</h2>
+      <p role="status" id="history-status">Loading history</p>
+      <ol id="history" aria-label="Saved observations"></ol>
+    </section>
+  </main>
+  <script>
+    const mode = '__MODE__';
+    const key = 'wetland-notes-demo';
+    const empty = revision => ({text:'', clip:null, revision});
+    const state = JSON.parse(localStorage.getItem(key)) ?? {draft:empty(0), pending:null};
+    const notes = new Map();
+    const resumedId = state.pending?.id;
+    const note = document.querySelector('#note');
+    const preview = document.querySelector('#preview');
+    const send = document.querySelector('#send');
+    const warning = document.querySelector('#warning');
+    const save = () => localStorage.setItem(key, JSON.stringify(state));
+
+    function drawDraft() {
+      if (note.value !== state.draft.text) note.value = state.draft.text;
+      const clip = state.draft.clip;
+      document.querySelector('#attachment').textContent = clip?.name ?? 'No recording attached';
+      for (const button of document.querySelectorAll('[data-sample]')) {
+        button.setAttribute('aria-pressed', String(button.dataset.sample === clip?.sample));
+      }
+      preview.hidden = !clip;
+      if (clip && preview.getAttribute('src') !== clip.source) preview.src = clip.source;
+      if (!clip) preview.removeAttribute('src');
+      send.disabled = !!state.pending || !state.draft.text.trim() || !clip;
+      warning.hidden = !state.pending?.uncertain;
+      if (!warning.hidden) warning.textContent = resumedId === state.pending?.id
+        ? 'Waiting for confirmation. Try editing the draft, then press Return in the terminal.'
+        : 'Could not confirm the save. Reload this page to check what reached the server.';
+    }
+
+    function drawHistory() {
+      const history = document.querySelector('#history');
+      history.replaceChildren(...[...notes.values()].map(record => {
+        const row = document.createElement('li');
+        row.textContent = record.text + ' · ' + record.clip.name;
+        return row;
+      }));
+      document.querySelector('#history-status').textContent = notes.size ? 'History updated' : 'No saved observations yet';
+    }
+
+    function revise(changes) {
+      state.draft = {...state.draft, ...changes, revision:state.draft.revision + 1};
+      save();
+      drawDraft();
+    }
+
+    function accept(receipt, delayed) {
+      if (receipt.id !== state.pending?.id) return;
+      notes.set(receipt.id, receipt);
+      drawHistory();
+      if (delayed && mode === 'ignore-late-receipt') return;
+      const unchanged = delayed && mode === 'match-upload-id'
+        ? state.pending.uploadId === state.draft.clip?.uploadId
+        : state.pending.revision === state.draft.revision;
+      state.pending = null;
+      if (unchanged) state.draft = empty(state.draft.revision + 1);
+      save();
+      drawDraft();
+    }
+
+    // Synthesize a short WAV tone locally. The fixture reuses the same upload
+    // slot for either sample, but their labels and audio bytes differ.
+    function sample(name) {
+      const rate = 8000, count = 1200;
+      const bytes = new Uint8Array(44 + count), wav = new DataView(bytes.buffer);
+      const ascii = (at, text) => bytes.set([...text].map(char => char.charCodeAt(0)), at);
+      ascii(0, 'RIFF'); wav.setUint32(4, 36 + count, true); ascii(8, 'WAVEfmt ');
+      wav.setUint32(16, 16, true); wav.setUint16(20, 1, true); wav.setUint16(22, 1, true);
+      wav.setUint32(24, rate, true); wav.setUint32(28, rate, true);
+      wav.setUint16(32, 1, true); wav.setUint16(34, 8, true);
+      ascii(36, 'data'); wav.setUint32(40, count, true);
+      const frequency = name === 'creek' ? 330 : 490;
+      for (let n = 0; n < count; n++) bytes[44 + n] = 128 + Math.round(55 * Math.sin(n * 2 * Math.PI * frequency / rate));
+      return {
+        sample:name, uploadId:'sample-audio-slot',
+        name:name === 'creek' ? 'Creek clip' : 'Rain clip',
+        source:'data:audio/wav;base64,' + btoa(String.fromCharCode(...bytes)),
+      };
+    }
+
+    note.addEventListener('input', () => revise({text:note.value}));
+    for (const button of document.querySelectorAll('[data-sample]')) {
+      button.addEventListener('click', () => revise({clip:sample(button.dataset.sample)}));
+    }
+    send.addEventListener('click', async () => {
+      const id = crypto.randomUUID();
+      const {text, clip, revision} = state.draft;
+      state.pending = {id, uploadId:clip.uploadId, revision, uncertain:false};
+      save();
+      drawDraft();
+      try {
+        const response = await fetch('/notes', {method:'POST', body:JSON.stringify({id, text, clip})});
+        if (!response.ok) throw new Error('Save failed');
+        accept(await response.json(), false);
+      } catch {
+        state.pending.uncertain = true;
+        save();
+        drawDraft();
+      }
+    });
+
+    async function load() {
+      drawDraft();
+      const history = await fetch('/notes').then(response => response.json());
+      for (const record of history) notes.set(record.id, record);
+      drawHistory();
+      if (!state.pending) return;
+      const receipt = await fetch('/receipt?id=' + encodeURIComponent(state.pending.id));
+      if (receipt.ok) accept(await receipt.json(), true);
+    }
+    load();
+  </script>
+</body>
+</html>

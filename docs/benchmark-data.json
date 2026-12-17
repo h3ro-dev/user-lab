@@ -4,7 +4,9 @@
   "baseline": {
     "runsPerApp": 1,
     "workersPerRun": 4,
-    "concurrentProducts": false
+    "concurrentProducts": false,
+    "measuredOn": "2026-12-15",
+    "credit": "Each completed visit, including partial rounds."
   },
   "fleet": {
     "sharedRuns": 3,
@@ -14,7 +16,9 @@
       289510,
       288138,
       296932
-    ]
+    ],
+    "scheduledVisits": 5098,
+    "credit": "Fixed list of complete rounds scheduled before the timed trials. The runs ended when the work was complete."
   },
   "apps": [
     {
@@ -26,7 +30,11 @@
       "distinctCases": 109,
       "scenarios": 27,
       "completeRoundsPerRun": 18,
-      "workers": 22
+      "workers": 22,
+      "concurrentVisits": 662,
+      "concurrentRounds": 6,
+      "concurrentPartialVisits": 8,
+      "concurrentLateVisits": 101
     },
     {
       "name": "Coaching workspace",
@@ -37,7 +45,11 @@
       "distinctCases": 56,
       "scenarios": 13,
       "completeRoundsPerRun": 43,
-      "workers": 59
+      "workers": 59,
+      "concurrentVisits": 274,
+      "concurrentRounds": 4,
+      "concurrentPartialVisits": 50,
+      "concurrentLateVisits": 6
     },
     {
       "name": "Practice diary",
@@ -48,9 +60,21 @@
       "distinctCases": 28,
       "scenarios": 7,
       "completeRoundsPerRun": 26,
-      "workers": 18
+      "workers": 18,
+      "concurrentVisits": 159,
+      "concurrentRounds": 5,
+      "concurrentPartialVisits": 19,
+      "concurrentLateVisits": 9
     }
   ],
   "definition": "One visit is one complete execution of a browser case including its checks. The fleet benchmarks credit only complete rounds with all cases, matching first outcomes, and verified evidence.",
-  "scope": "Synthetic product snapshots. App builds, distribution, and initial input checks were prepared before the measured fleet commands."
+  "scope": "Synthetic snapshots. App builds, distribution, and preflight checks occurred before timing the fleet. The operations and coaching builds changed between the controls and fleet. Totals measure the workloads these setups completed. Maximum capacity and the isolated effect of software were not measured.",
+  "concurrentControl": {
+    "measuredOn": "2026-12-15",
+    "workersPerApp": 4,
+    "workers": 12,
+    "machines": 3,
+    "sharedRuns": 1,
+    "credit": "Each completed visit is listed. Only complete rounds count for the matched comparison."
+  }
 }
