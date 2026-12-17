@@ -17,6 +17,7 @@
     "calibrate": "node scripts/calibrate.mjs",
     "test": "node --test --test-concurrency=4 tests/*.test.mjs",
     "check:study": "node scripts/check-study.mjs",
+    "confirmation": "playwright test examples/confirmation/confirmation.spec.mjs --browser=all --workers=3 --fully-parallel --reporter=list --output=test-results/confirmation",
     "recovery": "playwright test tests/recovery/ --browser=all --workers=3 --fully-parallel --reporter=list --output=test-results/recovery",
     "recovery:outbox": "playwright test tests/recovery/outbox/captions.spec.mjs --browser=all --workers=3 --fully-parallel --reporter=list --output=test-results/outbox",
     "recovery:voice": "playwright test tests/recovery/voice/field-notes.spec.mjs --browser=all --workers=3 --fully-parallel --reporter=list --output=test-results/voice",

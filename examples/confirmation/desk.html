@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Observatory equipment desk</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: light; --night: #102637; --sea: #0b675b; --rule: #ccd6cf; --ink: #192f38; }
+    body { margin: 0; color: var(--ink); background: #f6f5ef; font: 1rem/1.5 system-ui,sans-serif; }
+    main { width: min(100% - 2.5rem, 59rem); margin: clamp(1rem,4vw,3.25rem) auto 2rem; }
+    header { isolation: isolate; position: relative; overflow: hidden; padding: clamp(1.3rem,4vw,2.35rem); color: #fffdf7;
+      background: linear-gradient(118deg,var(--night) 35%,#164450); border-radius: 1.1rem 1.1rem 0 0; }
+    header svg { position: absolute; z-index: -1; right: 0; bottom: 0; width: 42%; height: 100%; }
+    h1,h2,p,ol,ul { margin: 0; }
+    header p, .small { font: 600 .76rem/1.5 ui-monospace,monospace; letter-spacing: .11em; text-transform: uppercase; }
+    header p { color: #f4cd8f; }
+    h1 { max-width: 14ch; font: 500 clamp(2.2rem,6vw,3.75rem)/1.01 Georgia,serif; letter-spacing: -.04em; margin-top: .8rem; }
+    h2 { font-size: 1.12rem; line-height: 1.3; margin-bottom: .7rem; }
+    .guide { display: flex; align-items: baseline; gap: 1.3rem; color: #25434b; padding: 1rem clamp(1rem,4vw,2.35rem);
+      border-bottom: 1px solid #c3d4ce; background: #e2ece7; font-size: .94rem; }
+    .small { color: var(--sea); flex-shrink: 0; }
+    code { color: #14393d; font: bold .96em ui-monospace,monospace; }
+    .desk { display: grid; grid-template-columns: 1.3fr 1fr; border: 1px solid var(--rule); border-top: 0;
+      background: #fffefa; border-radius: 0 0 1.1rem 1.1rem; }
+    section,aside { min-width: 0; padding: clamp(1rem,4vw,2.35rem); }
+    aside { border-left: 1px solid var(--rule); }
+    label { display: block; font-weight: 650; }
+    textarea { display: block; resize: vertical; width: 100%; border: 1px solid #91a9a7; border-radius: .55rem;
+      font: inherit; padding: .72rem .85rem; margin: .5rem 0 1rem; box-shadow: inset 0 1px 4px #10374709; }
+    ::placeholder { color: #637076; }
+    input { display: block; max-width: 100%; margin: .42rem 0 1rem; font: .94rem/1.4 system-ui, sans-serif; }
+    button,input::file-selector-button { min-height: 44px; border: 1px solid #aec4bf; border-radius: .5rem; color: #0e544c;
+      background: #f1f7f4; font: 600 .94rem/1.35 system-ui,sans-serif; padding: .62rem .86rem; cursor: pointer; overflow-wrap: anywhere; }
+    input::file-selector-button { margin-right: .65rem; }
+    #send { display: block; width: 100%; color: white; background: var(--sea); border-color: var(--sea); font-size: 1rem; }
+    button:hover:enabled, input::file-selector-button:hover { filter: brightness(.94); }
+    button:disabled,#send:disabled { color: #526169; background: #e7ecea; border-color: #cdd8d3; cursor: default; }
+    :focus-visible { outline: 3px solid #167596; outline-offset: 3px; }
+    ul,ol { padding: 0; }
+    ol { counter-reset: accepted; }
+    li { list-style-type: none; margin: .65rem 0; overflow-wrap: anywhere; }
+    #saved li { color: #536771; font-size: .9rem; display: grid; gap: .28rem; }
+    #saved li span { padding-inline: .15rem; }
+    #history li { display: flex; align-items: baseline; gap: .63rem; counter-increment: accepted; }
+    #history li::before { content: counter(accepted, decimal-leading-zero); font: .83rem ui-monospace,monospace; color: var(--sea); }
+    aside h2:last-of-type { margin-top: 1.4rem; border-top: 1px solid var(--rule); padding-top: 1.4rem; }
+    .empty,footer { color: #50636d; font-size: .94rem; }
+    ul:not(:empty) + .empty,ol:not(:empty) + .empty { display: none; }
+    details { background: #edf3ee; margin-bottom: 1rem; padding: .8rem; border-radius: .4rem; overflow-wrap: anywhere; }
+    summary { color: var(--sea); cursor: pointer; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    [role=status] { color: var(--sea); margin-top: 1rem; font-weight: 600; }
+    [role=status]::before { content: ''; display: inline-block; width: .5rem; height: .5rem; background: currentColor;
+      border-radius: 50%; margin: 0 .5rem .1rem 0; }
+    [role=alert] { color: #85291b; margin-top: .7rem; }
+    section:has([role=alert]:not([hidden])) [role=status] { color: #933b1b; }
+    footer { margin: 1.25rem 0 0; }
+    @media (max-width: 43rem) {
+      main { width: calc(100% - 1.5rem); }
+      .desk { grid-template-columns: 1fr; }
+      .guide { display: block; }
+      .small { display: block; margin-bottom: .4rem; }
+      aside { border-left: 0; border-top: 1px solid var(--rule); }
+      header svg { width: 35%; opacity: .67; }
+      header p { font-size: .68rem; letter-spacing: .07em; }
+      header h1 { font-size: clamp(1.7rem,7.8vw,2.5rem); }
+    }
+    @media (max-width: 360px) {
+      header svg { right: -.8rem; height: 78%; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p>User Lab &nbsp; / &nbsp; Night shift</p>
+      <h1>Observatory equipment desk</h1>
+      <svg viewBox="0 0 350 186" fill="none" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+        <g stroke="#7aa8b4" stroke-width=".7" opacity=".55"><circle cx="242" cy="131" r="173"/><circle cx="242" cy="131" r="129"/><circle cx="242" cy="131" r="82"/><circle cx="242" cy="131" r="40"/></g>
+        <path d="M63 72 113 60 159 83 182 119 251 130 285 83 212 66 182 119" stroke="#a8e3d8" stroke-width="1.3"/>
+        <g fill="#f6e6bd"><circle cx="63" cy="72" r="3"/><circle cx="113" cy="60" r="2.6"/><circle cx="159" cy="83" r="3.4"/><circle cx="182" cy="119" r="4"/><circle cx="251" cy="130" r="3.4"/><circle cx="285" cy="83" r="3"/><circle cx="212" cy="66" r="3.7"/></g>
+        <g fill="#99c7d1"><circle cx="47" cy="31" r="1.3"/><circle cx="146" cy="137" r="1.4"/><circle cx="320" cy="112" r="1.2"/><circle cx="179" cy="22" r="1.2"/><circle cx="84" cy="158" r="1.2"/><circle cx="268" cy="29" r="1.6"/><circle cx="232" cy="166" r="1.8"/></g>
+        <path d="m291 48 2 8 8 2-8 2-2 8-2-8-8-2 8-2zM94 99l1 6 6 1-6 1-1 6-1-6-6-1 6-1z" fill="#f7cc84"/>
+      </svg>
+    </header>
+    <div class="guide">
+      <span class="small">__CASE__</span>
+      <p>Submit a request, queue another and start typing a third. In the terminal, enter <code>parent</code> to release the first reply. If accepted, enter <code>child</code> for the second.</p>
+    </div>
+    <div class="desk">
+      <section>
+        <form>
+          <label for="words">Equipment request</label>
+          <textarea id="words" rows="3" maxlength="400" placeholder="Check the guide camera"></textarea>
+          <label for="file">Checklist attachment</label>
+          <input id="file" type="file" accept="text/plain" aria-describedby="format">
+          <details id="restored-file" hidden>
+            <summary></summary>
+            <pre></pre>
+          </details>
+          <button id="send" disabled>Submit request</button>
+        </form>
+        <p id="progress" role="status">Loading history</p>
+        <p id="error" role="alert" hidden></p>
+      </section>
+      <aside>
+        <h2>Saved drafts</h2>
+        <ul id="saved" aria-label="Saved drafts"></ul>
+        <p class="empty">Unconfirmed requests will appear here.</p>
+        <h2>Accepted requests</h2>
+        <ol id="history" aria-label="Accepted requests"></ol>
+        <p class="empty">Waiting for the first confirmation.</p>
+      </aside>
+    </div>
+    <footer id="format">Local example. Use fictional text and a plain text checklist of up to 1 KB. Your browser keeps drafts on this device.</footer>
+  </main>
+  <script>
+    const mode = '__MODE__';
+    const words = document.querySelector('#words');
+    const file = document.querySelector('#file');
+    const send = document.querySelector('#send');
+    const progress = document.querySelector('#progress');
+    const error = document.querySelector('#error');
+    const history = document.querySelector('#history');
+    const saved = document.querySelector('#saved');
+    const restoredFile = document.querySelector('#restored-file');
+    const key = 'observatory-desk-draft';
+    const state = JSON.parse(localStorage.getItem(key)) ?? {draft:'', error:'', failedId:null};
+    state.saved ??= [];
+    state.pending ??= [];
+    const uncertain = 'Could not confirm the request. Review saved drafts and check the accepted list before submitting again.';
+    let ready = false, active = false, queued = null, reading = false;
+
+    function refresh() {
+      state.draft = words.value;
+      localStorage.setItem(key, JSON.stringify(state));
+      error.textContent = state.error;
+      error.hidden = !state.error;
+      send.disabled = !ready || reading || !!queued || !state.draft.trim();
+      file.disabled = !ready || reading;
+      send.textContent = active ? 'Queue next request' : 'Submit request';
+      for (const button of saved.querySelectorAll('button')) button.disabled = !ready || active || reading;
+    }
+
+    function displayAttachment(attachment) {
+      state.draftFile = attachment;
+      restoredFile.hidden = !attachment;
+      restoredFile.open = false;
+      restoredFile.querySelector('summary').textContent = attachment ? 'View ' + attachment.name : '';
+      restoredFile.querySelector('pre').textContent = attachment?.text ?? '';
+    }
+
+    async function capture(entry, chosen, restored) {
+      if (!chosen) return restored ? {...entry,file:restored} : entry;
+      reading = true;
+      try { return {...entry,file:{name:chosen.name,text:await chosen.text()}}; }
+      catch { return {...entry,unreadable:true}; }
+      finally { reading = false; refresh(); }
+    }
+
+    // A page can disappear before fetch rejects. Save the words synchronously and
+    // replace the snapshot with the checklist as soon as its read completes.
+    function stage(entry, chosen) {
+      state.pending.push({...entry, ...(chosen ? {reading:chosen.name} : {})});
+      return capture(entry, chosen, state.draftFile).then(complete => {
+        state.pending = state.pending.map(item => item.id === complete.id ? complete : item);
+        refresh();
+        return complete;
+      });
+    }
+
+    function drawSaved() {
+      saved.replaceChildren(...state.saved.map(draft => {
+        const row = document.createElement('li');
+        const open = document.createElement('button');
+        open.type = 'button';
+        open.textContent = 'Open ' + (draft.text || 'untitled draft');
+        open.addEventListener('click', async () => {
+          if (!ready || active || reading) return;
+          if (file.files[0]?.size > 1000) {
+            state.error = 'Choose a checklist of at most 1 KB.';
+            refresh();
+            return;
+          }
+          const previous = capture({id:crypto.randomUUID()}, file.files[0], state.draftFile);
+          refresh();
+          const {file:attachment, unreadable, id} = await previous;
+          if (unreadable) {
+            state.error = 'Could not read the current checklist.';
+            refresh();
+            return;
+          }
+          state.saved = state.saved.filter(entry => entry.id !== draft.id);
+          if (words.value.trim() || attachment) {
+            state.saved.push({id,text:words.value,...(attachment ? {file:attachment} : {})});
+          }
+          words.value = draft.text;
+          file.value = '';
+          displayAttachment(draft.file);
+          drawSaved();
+          refresh();
+          words.focus();
+        });
+        row.append(open);
+        if (draft.file) {
+          const label = document.createElement('span');
+          label.textContent = draft.file.name;
+          row.append(label);
+        }
+        return row;
+      }));
+    }
+
+    function add(entry) {
+      const row = document.createElement('li');
+      row.textContent = entry.text;
+      history.append(row);
+    }
+
+    async function write(entry) {
+      const response = await fetch('/requests', {method:'POST', body:JSON.stringify(entry)});
+      return {ok:response.ok, record:await response.json()};
+    }
+
+    function rejected(attempt, detail, outstanding) {
+      for (const {id,text,file:attachment} of outstanding) {
+        state.saved.push({id,text,...(attachment ? {file:attachment} : {})});
+      }
+      drawSaved();
+      state.failedId = attempt.id;
+      state.error = detail;
+      progress.textContent = 'Request needs attention';
+    }
+
+    words.addEventListener('input', refresh);
+    file.addEventListener('change', () => { displayAttachment(); refresh(); });
+    document.querySelector('form').addEventListener('submit', async event => {
+      event.preventDefault();
+      if (send.disabled) return;
+      const attachment = file.files[0];
+      const id = (mode === 'reuse-key' ? state.failedId : null) ?? crypto.randomUUID();
+      const entry = {id, text:words.value};
+      if (attachment?.size > 1000) {
+        state.error = 'Choose a checklist of at most 1 KB.';
+        refresh();
+        return;
+      }
+      const prepared = stage(entry, attachment);
+      words.value = '';
+      file.value = '';
+      displayAttachment();
+      state.error = '';
+      state.failedId = null;
+
+      if (active) {
+        queued = prepared;
+        progress.textContent = 'Preparing next request';
+        refresh();
+        await prepared;
+        if (queued === prepared) progress.textContent = 'Waiting for first request';
+        return;
+      }
+
+      active = true;
+      progress.textContent = 'Sending request';
+      refresh();
+      let attempt = entry;
+      let firstAccepted = false;
+      try {
+        attempt = await prepared;
+        if (attempt.unreadable) return rejected(attempt, 'Could not read the checklist.', [attempt]);
+        const first = await write(attempt);
+        if (!first.ok) {
+          const outstanding = queued ? [attempt,await queued] : [attempt];
+          return rejected(attempt, queued ? 'First request declined. The next request was never sent.' : first.record.error, outstanding);
+        }
+        firstAccepted = true;
+        state.pending = state.pending.filter(draft => draft.id !== first.record.id);
+        refresh();
+        add(first.record);
+        if (!queued) { progress.textContent = 'Request accepted'; return; }
+        attempt = {...await queued, parentId:first.record.id};
+        if (attempt.unreadable) return rejected(attempt, 'Could not read the checklist.', [attempt]);
+        progress.textContent = mode === 'announce-early' ? 'Next request accepted' : 'Sending next request';
+        const next = await write(attempt);
+        if (!next.ok) return rejected(attempt, next.record.error, [attempt]);
+        add(next.record);
+        progress.textContent = 'Next request accepted';
+      } catch {
+        rejected(attempt, uncertain, !firstAccepted && queued ? [attempt,await queued] : [attempt]);
+      } finally {
+        state.pending = [];
+        active = false;
+        queued = null;
+        refresh();
+      }
+    });
+
+    words.value = state.draft;
+    displayAttachment(state.draftFile);
+    refresh();
+    fetch('/requests').then(response => response.json()).then(entries => {
+      // Reconcile by request ID. Different people can ask for the same equipment.
+      const confirmed = new Set(entries.map(entry => entry.id));
+      const missing = state.pending.filter(draft => !confirmed.has(draft.id));
+      state.saved = [...state.saved, ...missing].filter(draft => !confirmed.has(draft.id));
+      state.pending = [];
+      if (missing.length) {
+        state.error = uncertain;
+        if (missing.some(draft => draft.reading || draft.unreadable)) state.error += ' Select the interrupted checklist again.';
+      } else if (state.error === uncertain) {
+        state.error = state.saved.length ? uncertain : '';
+      }
+      for (const entry of entries) add(entry);
+      progress.textContent = state.error ? 'Request needs attention' : 'Ready';
+      ready = true;
+      drawSaved();
+      refresh();
+    }).catch(() => {
+      progress.textContent = 'History unavailable';
+      error.hidden = false;
+      error.textContent = 'Reload to check accepted requests. Your drafts remain on this device.';
+    });
+  </script>
+</body>
+</html>
