@@ -63,14 +63,14 @@ Select `--devices desktop,phone,small,tablet` and `--browsers chromium,firefox,w
 
 ## Interrupt a real browser flow
 
-Run two local examples with synthetic data. They cover a save whose reply goes missing and a chat receipt that arrives while the user is editing the next message.
+Try four fictional apps. Each lets you interrupt a save or deliver a late reply while the next draft is open.
 
 ```sh
 npx playwright install chromium firefox webkit
 npm run recovery
 ```
 
-The recovery suite runs 108 checks in Chromium, Firefox and WebKit across desktop and touch layouts. Some tests deliberately select faulty versions of the app. They pass only when the expected defect is observed. All three examples run locally without a model or API key.
+The recovery suite runs 156 checks in Chromium, Firefox and WebKit across desktop and touch layouts. Some tests deliberately select faulty versions of the app. They pass only when the expected defect is observed. All four examples run locally without a model or API key.
 
 ### Reservation recovery
 
@@ -96,6 +96,10 @@ Run `npm run recovery:drafts` for the 24 chat checks. [Try the two-device exampl
 ### A recording that comes back after Send
 
 Run `npm run recovery:voice` for the 36 [field note checks](tests/recovery/voice/README.md). The first save reaches the server. Its reply goes missing. Reload, then type new words or attach a second sound before the original receipt arrives. The old warning should disappear. Your new work should stay, even when the server reuses the upload ID. The demo generates the sounds locally and never opens the microphone.
+
+### Press Send a second time
+
+Run `npm run recovery:outbox` for the 48 [gallery caption checks](tests/recovery/outbox/README.md). Send a recording, type the next caption and lose the first reply. When the receipt arrives, press Send again. The test checks the request that actually left the editor. It needs a fresh ID, the words you just typed and only the file you chose for this caption. A late transcript belongs to the original recording. Half the gallery checks deliberately trigger a defect to show that the test catches it.
 
 ### What changed in the runner
 

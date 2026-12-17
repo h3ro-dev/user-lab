@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gallery caption desk</title>
+  <style>
+    body { margin: 0; background: #f6f1e9; color: #352820; font: 1rem/1.45 system-ui, sans-serif; }
+    main { max-width: 37rem; margin: auto; padding: 1rem; }
+    section { background: #fffdf8; border: 1px solid #ccbba7; padding: 1rem; border-radius: .5rem; margin-bottom: 1rem; }
+    h2 { margin: 0 0 .6rem; }
+    textarea { box-sizing: border-box; width: 100%; font: inherit; padding: .5rem; }
+    button { font: inherit; min-height: 44px; margin: .25rem .25rem .25rem 0; }
+    #clip { margin: .4rem 0; }
+    #transcript { margin: .4rem 0; }
+    audio { display: block; width: 100%; max-width: 17rem; }
+    audio[hidden] { display: none; }
+    [role=alert] { color: #8b2e21; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Gallery caption desk</h1>
+    <section aria-labelledby="editor-title">
+      <h2 id="editor-title">Write a caption</h2>
+      <label for="caption">Caption</label>
+      <textarea id="caption" rows="2"></textarea>
+      <button type="button" data-sample="stone">Attach stone sample</button>
+      <button type="button" data-sample="linen">Attach linen sample</button>
+      <p id="clip">No recording attached</p>
+      <audio id="preview" aria-label="Draft recording" controls hidden></audio>
+      <p id="transcript" aria-live="polite" hidden></p>
+      <button id="send" type="button" disabled>Send caption</button>
+      <p id="progress" role="status">Ready</p>
+      <p id="warning" role="alert" hidden></p>
+    </section>
+    <section aria-labelledby="sent-title">
+      <h2 id="sent-title">Sent captions</h2>
+      <ol id="history" aria-label="Sent captions"></ol>
+    </section>
+  </main>
+  <script>
+    const mode = '__MODE__';
+    const caption = document.querySelector('#caption');
+    const send = document.querySelector('#send');
+    const warning = document.querySelector('#warning');
+    const progress = document.querySelector('#progress');
+    const clipLabel = document.querySelector('#clip');
+    const preview = document.querySelector('#preview');
+    const transcript = document.querySelector('#transcript');
+    const history = document.querySelector('#history');
+    let pending = null, attachment = null;
+
+    function refreshSend() {
+      send.disabled = !!pending || !caption.value.trim();
+    }
+
+    function showWarning(text = '') {
+      warning.textContent = text;
+      warning.hidden = !text;
+    }
+
+    function showAttachment(clip) {
+      attachment = clip;
+      clipLabel.textContent = clip?.label ?? 'No recording attached';
+      preview.hidden = !clip;
+      if (clip) preview.src = '/audio?id=' + encodeURIComponent(clip.id);
+      else preview.removeAttribute('src');
+      transcript.hidden = !clip;
+      transcript.textContent = clip ? 'Waiting for transcript' : '';
+    }
+
+    function accept(record) {
+      if (record.id !== pending?.id) return;
+      const row = document.createElement('li');
+      row.textContent = record.text;
+      history.append(row);
+      if (mode === 'clear-new-clip' || (mode !== 'retain-used-clip' && attachment?.id === record.uploadId)) {
+        showAttachment(null);
+      }
+      if (mode === 'clear-retyped-words' && caption.value === record.text) caption.value = '';
+      pending = null;
+      progress.textContent = 'Caption sent';
+      showWarning();
+      refreshSend();
+    }
+
+    caption.addEventListener('input', refreshSend);
+    for (const button of document.querySelectorAll('[data-sample]')) {
+      button.addEventListener('click', async () => {
+        const response = await fetch('/uploads?sample=' + button.dataset.sample, {method:'POST'});
+        if (!response.ok) return;
+        const clip = await response.json();
+        showAttachment(clip);
+        const result = await fetch('/transcript?id=' + encodeURIComponent(clip.id)).then(r => r.json());
+        if (result.id === attachment?.id || mode === 'apply-stale-transcript') transcript.textContent = result.text;
+        document.dispatchEvent(new CustomEvent('transcript-processed', {detail:result.id}));
+      });
+    }
+
+    send.addEventListener('click', async () => {
+      const entry = {id:crypto.randomUUID(), text:caption.value, ...(attachment ? {uploadId:attachment.id} : {})};
+      pending = entry;
+      caption.value = '';
+      progress.textContent = 'Sending caption';
+      showWarning();
+      refreshSend();
+      try {
+        const response = await fetch('/captions', {method:'POST', body:JSON.stringify(entry)});
+        if (response.status === 409) {
+          if (!caption.value) caption.value = entry.text;
+          pending = null;
+          progress.textContent = 'Caption unsent';
+          showWarning('This recording has already been used. Attach another recording to try again.');
+          refreshSend();
+          return;
+        }
+        accept(await response.json());
+      } catch {
+        progress.textContent = 'Checking the first caption';
+        showWarning('The reply was lost. Checking whether the caption was sent.');
+        const receipt = await fetch('/receipt?id=' + encodeURIComponent(entry.id));
+        if (receipt.ok) accept(await receipt.json());
+      }
+    });
+  </script>
+</body>
+</html>
