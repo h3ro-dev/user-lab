@@ -1,0 +1,42 @@
+{
+  "name": "Fernbank Seed Library",
+  "revision": "1",
+  "root": "reconnect",
+  "ready": {"role":"heading","name":"Reserve a seed packet"},
+  "flows": {
+    "once": {
+      "title": "Replay one queued press once after two online events",
+      "steps": [
+        {"do":"fill","label":"Planting note","value":"Water on Saturday"},
+        {"do":"connection","online":false},
+        {"do":"text","role":"status","name":"Connection","value":"Offline"},
+        {"do":"tap","role":"button","name":"Reserve one packet"},
+        {"do":"text","selector":"#progress","value":"Queued for Basil. It will run when you reconnect.","note":"The offline press queues Basil"},
+        {"do":"text","selector":"#basil-count","value":"0","note":"Basil count waits for reconnect"},
+        {"do":"connection","online":true,"events":2},
+        {"do":"text","role":"status","name":"Connection","value":"Online"},
+        {"do":"text","selector":"#basil-count","value":"1","note":"Exactly one Basil packet was reserved"},
+        {"do":"text","selector":"#mint-count","value":"0","note":"No Mint packet was reserved"},
+        {"do":"value","label":"Planting note","value":"Water on Saturday"}
+      ]
+    },
+    "switch": {
+      "title": "Keep a queued press on its original seed after switching",
+      "steps": [
+        {"do":"fill","label":"Planting note","value":"Use a small pot"},
+        {"do":"connection","online":false},
+        {"do":"tap","role":"button","name":"Reserve one packet"},
+        {"do":"tap","role":"button","name":"Mint"},
+        {"do":"text","selector":"#selection","value":"Selected seed: Mint"},
+        {"do":"text","selector":"#progress","value":"Queued for Basil. It will run when you reconnect.","note":"Switching selection keeps Basil in the queue"},
+        {"do":"value","label":"Planting note","value":"Use a small pot"},
+        {"do":"fill","label":"Planting note","value":"Two pots on the front step"},
+        {"do":"connection","online":true,"events":2},
+        {"do":"text","selector":"#selection","value":"Selected seed: Mint"},
+        {"do":"text","selector":"#mint-count","value":"0","note":"The queued press did not reserve Mint"},
+        {"do":"text","selector":"#basil-count","value":"1","note":"The queued press reserved Basil exactly once"},
+        {"do":"value","label":"Planting note","value":"Two pots on the front step"}
+      ]
+    }
+  }
+}
