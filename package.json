@@ -16,7 +16,10 @@
     "visual": "node scripts/visual-decisions.mjs",
     "calibrate": "node scripts/calibrate.mjs",
     "test": "node --test --test-concurrency=4 tests/*.test.mjs",
-    "recovery": "playwright test tests/recovery/reservation.spec.mjs --browser=all --workers=3 --fully-parallel --reporter=list --output=test-results/recovery"
+    "check:study": "node scripts/check-study.mjs",
+    "recovery": "playwright test tests/recovery/ --browser=all --workers=3 --fully-parallel --reporter=list --output=test-results/recovery",
+    "recovery:drafts": "playwright test tests/recovery/drafts/chat.spec.mjs --browser=all --workers=3 --fully-parallel --reporter=list --output=test-results/drafts",
+    "recovery:reservation": "playwright test tests/recovery/reservation.spec.mjs --browser=all --workers=3 --fully-parallel --reporter=list --output=test-results/recovery"
   },
   "dependencies": {
     "@axe-core/playwright": "4.14.1",

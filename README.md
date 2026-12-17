@@ -61,16 +61,21 @@ npm run lab -- --app examples/retry.json --suite simulate --seed 42 --repeat 20 
 
 Select `--devices desktop,phone,small,tablet` and `--browsers chromium,firefox,webkit` as needed. Install the selected Playwright browser engines first. To split a large selection across CI jobs, use the same profile and options with `--shard 1/2` and `--shard 2/2`, then combine their evidence with `--merge`.
 
-## Reservation recovery demo
+## Interrupt a real browser flow
+
+Run two local examples with synthetic data. They cover a save whose reply goes missing and a chat receipt that arrives while the user is editing the next message.
 
 ```sh
 npx playwright install chromium firefox webkit
 npm run recovery
 ```
 
-Playwright forwards the first reservation to a fictional library desk and withholds the response from the browser after the server handles it. The healthy flow shows the interruption and keeps Retry reachable without scrolling, including after a reload. Retrying saves exactly one Friday reservation with the original note. A second reload verifies the saved note and record ID. The demo runs offline across desktop and phone viewports in Chromium, Firefox, and WebKit.
+The recovery suite runs 72 checks in Chromium, Firefox and WebKit across desktop and touch layouts. Some tests deliberately select faulty versions of the app. They pass only when the expected defect is observed. Neither example needs a model or API key.
 
-A passing defect case means the test caught the expected problem.
+### Reservation recovery
+
+Run `npm run recovery:reservation` to isolate the 48 reservation checks. Playwright forwards the first reservation to a fictional library desk and withholds the response from the browser after the server handles it. The healthy flow shows the interruption and keeps Retry reachable without scrolling, including after a reload. Retrying saves exactly one Friday reservation with the original note. A second reload verifies the saved note and record ID. The demo runs offline across desktop and phone viewports in Chromium, Firefox, and WebKit.
+
 
 | Seeded defect | What the test catches |
 | --- | --- |
@@ -83,6 +88,16 @@ A passing defect case means the test caught the expected problem.
 | Lost recovery state | Reloading before retry removes the interruption notice and Retry button. |
 
 Each case records its checks and server observations in `test-results/recovery/`. Screenshots and viewport measurements preserve what the user sees after the interruption and again after reloading, before any retry.
+
+### Two devices and a delayed receipt
+
+Run `npm run recovery:drafts` for the 24 chat checks. [Try the two-device example](tests/recovery/drafts/README.md) to hold a reply while you attach a file or type on a second device. The test matches the receipt to a submission ID, preserves the next draft and its attachment through reload, and checks the file bytes and message history after sending. It also verifies focus and cursor position while a reply arrives.
+
+### What changed in the runner
+
+Each browser context uses one route handler. Removing a simulated fault leaves any request already in progress with its original handler. Shutdown cancels held requests. A free worker takes the next visit as soon as it finishes, even when another worker is still waiting for a reply. Reports retain completed visits when a later write fails.
+
+[Read the measurement notes](docs/browser-study.md) and run `npm run check:study` to check the published totals. The examples above run locally. The large benchmark used private synthetic app builds on a separate fleet.
 
 ## Test your app
 

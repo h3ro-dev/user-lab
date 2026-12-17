@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispatch chat demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #102e31; background: #eef5f3; }
+  main { max-width: 640px; margin: 0 auto; padding: 20px; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  h2 { font-size: 17px; margin: 0 0 8px; }
+  p { margin: 0 0 12px; }
+  section, form { margin: 12px 0; padding: 14px; background: white; border: 1px solid #a3bdbb; border-radius: 8px; }
+  ul { padding: 0; margin: 0; list-style: none; }
+  li { padding: 6px 0; overflow-wrap: anywhere; }
+  li + li { border-top: 1px solid #dae7e4; }
+  li strong { display: block; }
+  label { display: block; font-weight: 650; }
+  textarea { min-height: 78px; resize: vertical; width: 100%; font: inherit; padding: 8px; }
+  input { display: block; max-width: 100%; margin: 4px 0 8px; }
+  button { min-height: 44px; padding: 8px 16px; font: inherit; color: #fff; background: #146358; border: 0; border-radius: 6px; }
+  button:disabled { opacity: .62; }
+  :focus-visible { outline: 3px solid #235add; outline-offset: 2px; }
+  [role="status"] { margin-top: 8px; margin-bottom: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dispatch chat</h1>
+  <p id="device"></p>
+  <section aria-labelledby="history-title">
+    <h2 id="history-title">Message history</h2>
+    <ul aria-label="Messages" id="history"></ul>
+  </section>
+  <form id="composer">
+    <label for="draft">Draft</label>
+    <textarea id="draft" maxlength="800" disabled></textarea>
+    <label for="file">Attach a file</label>
+    <input id="file" type="file" disabled>
+    <p id="attached" hidden></p>
+    <button type="submit" disabled>Send message</button>
+    <p role="status" id="delivery"></p>
+  </form>
+</main>
+<script type="module">
+  const local = new URL(location.href).searchParams.get('device') !== 'other' ? 'desk' : 'other';
+  const title = document.querySelector('#device');
+  const list = document.querySelector('#history');
+  const form = document.querySelector('#composer');
+  const editor = document.querySelector('#draft');
+  const input = document.querySelector('#file');
+  const attached = document.querySelector('#attached');
+  const status = document.querySelector('#delivery');
+  const send = form.querySelector('button');
+  const key = 'dispatch-chat-draft-' + local;
+  let attachment = null;
+  let revision = 0;
+  let fileSelection = 0;
+  const messages = new Map();
+  const request = await fetch('/chat');
+  const {mode, history} = await request.json();
+
+  function showHistory(message) {
+    if (messages.has(message.id)) return;
+    messages.set(message.id, message);
+    const row = document.createElement('li');
+    row.dataset.messageId = message.id;
+    const author = document.createElement('strong');
+    author.textContent = message.device === local ? 'This device' : 'Other device';
+    const text = document.createElement('span');
+    text.textContent = message.text;
+    row.append(author, text);
+    if (message.attachment) {
+      const file = document.createElement('span');
+      file.textContent = ' · ' + message.attachment.name;
+      row.append(file);
+    }
+    list.append(row);
+  }
+
+  function persistDraft() {
+    localStorage.setItem(key, JSON.stringify({text: editor.value, attachment}));
+  }
+
+  function showAttachment() {
+    attached.textContent = attachment ? 'Attached file: ' + attachment.name : '';
+    attached.hidden = !attachment;
+  }
+
+  function clearDraft() {
+    editor.value = '';
+    attachment = null;
+    fileSelection++;
+    input.value = '';
+    showAttachment();
+    persistDraft();
+  }
+
+  title.textContent = local === 'desk' ? 'Main device' : 'Other device';
+  const saved = JSON.parse(localStorage.getItem(key) ?? '{}');
+  editor.value = saved.text ?? '';
+  attachment = saved.attachment ?? null;
+  showAttachment();
+  history.forEach(showHistory);
+  editor.disabled = input.disabled = send.disabled = false;
+  if (editor.value || attachment) {
+    editor.focus({preventScroll: true});
+    editor.setSelectionRange(editor.value.length, editor.value.length);
+  }
+
+  editor.addEventListener('input', () => {
+    revision++;
+    persistDraft();
+  });
+  input.addEventListener('change', async () => {
+    const selection = ++fileSelection;
+    const file = input.files[0];
+    if (!file) return;
+    if (file.size > 4096) {
+      status.textContent = 'Choose a file up to 4 KB for this demo.';
+      input.value = '';
+      return;
+    }
+    revision++;
+    const bytes = await file.arrayBuffer();
+    // A fixture-sized file is stored with its contents so it can survive a reload.
+    if (selection !== fileSelection) return;
+    attachment = {name: file.name, base64: btoa(String.fromCharCode(...new Uint8Array(bytes)))};
+    showAttachment();
+    persistDraft();
+  });
+
+  const updates = new EventSource('/updates?device=' + local);
+  updates.addEventListener('message', event => {
+    const message = JSON.parse(event.data);
+    showHistory(message);
+    if (mode === 'match-message-text' && message.text === editor.value) clearDraft();
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!editor.value.trim() || send.disabled) return;
+    const outgoing = {id: local + '-' + crypto.randomUUID(), device: local, text: editor.value, attachment};
+    const submittedRevision = revision;
+    send.disabled = true;
+    status.textContent = 'Waiting for confirmation.';
+    try {
+      const response = await fetch('/messages', {
+        method: 'POST',
+        headers: {'content-type': 'application/json'},
+        body: JSON.stringify(outgoing),
+      });
+      if (!response.ok) throw Error('Send failed');
+      const receipt = await response.json();
+      if (receipt.id !== outgoing.id) throw Error('Receipt did not match send');
+      showHistory(receipt);
+      if (mode === 'clear-on-receipt' || revision === submittedRevision) clearDraft();
+      status.textContent = 'Message confirmed.';
+    } catch {
+      status.textContent = 'Confirmation unavailable. Your draft is saved.';
+    } finally {
+      send.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
