@@ -1,0 +1,26 @@
+{
+  "name": "Juniper Station",
+  "revision": "1",
+  "root": "lockers",
+  "ready": {"role":"heading","name":"Find your bike locker"},
+  "flows": {
+    "choose": {
+      "title": "Read both numbers and pick the one on the ticket",
+      "steps": [
+        {"do":"wording","id":"first","selector":"button[value=B6012]","visibleText":"Locker B6012","accessibleName":"Locker B6012"},
+        {"do":"wording","id":"second","selector":"button[value=B6018]","visibleText":"Locker B6018","accessibleName":"Locker B6018"},
+        {"do":"text","role":"status","value":"No locker selected."},
+        {"do":"tap","role":"button","name":"Locker B6018"},
+        {"do":"reload","ready":{"role":"status"}},
+        {"do":"text","role":"status","value":"You chose B6018."}
+      ]
+    },
+    "wrapper": {
+      "title": "Read the number through a wrapper with no layout box",
+      "path": "/?mode=contents",
+      "steps": [
+        {"do":"wording","id":"number","role":"button","name":"Locker B6018","visibleText":"Locker B6018","accessibleName":"Locker B6018"}
+      ]
+    }
+  }
+}

@@ -107,11 +107,13 @@ Use one explicit locator and an `id` unique within the step list. Start the ID w
 
 Wait for the screen to settle first. The step requires a single matching target and leaves the scroll position unchanged. Use a stable locator such as a test ID when testing a changing name. A missing or ambiguous target, replacement or change during observation fails the checkpoint.
 
-For visible words, the runner checks the bounds and hit target of each character cluster. It also checks a temporary screenshot crop for variation in each matched word. A uniformly blank patch fails even if a click can reach the button. Only visible text checks take that crop. This is a heuristic for ordinary HTML labels in the viewport. It does not read pixels as letters or measure contrast. A patterned overlay can fool it. Use visual checks for CSS-generated content, transformed text, icons and canvas graphics.
+For visible words, the runner checks the bounds and hit target of each character cluster. It checks for pixel variation in the same clusters using one temporary screenshot crop per label. A uniformly blank digit can fail even when the rest of the number is visible. A wrapper with `display: contents` can pass when its text is visible. Only visible text checks take a crop.
+
+Use this heuristic for ordinary HTML labels in the viewport. It does not read pixels as letters or measure contrast. A patterned overlay can fool it. Very small or overlapping characters may be hard to distinguish. Use visual checks for CSS-generated content, transformed text, icons and canvas graphics.
 
 A failed step reports `Wording` and the failed dimensions. In `results.json`, the case's `wording` array stores the ID, each requested result as a boolean and a target status when relevant. The checkpoint does not save the crop or copy expected and observed words into that record. Screenshots, traces and other steps can still contain page content.
 
-Run the [Mesa Press example](../examples/wording/README.md) to compare four deliberate faults with working journeys.
+Run the [Mesa Press example](../examples/wording/README.md) to compare four deliberate faults with working journeys. Try the [bike locker example](../examples/lockers/README.md) to compare choices that differ by one digit.
 
 ## Missions
 

@@ -117,6 +117,8 @@ A poster editor has two actions, **Remove border** and **Clear design**. When th
 
 [Compare the two screens and run the Mesa Press example](examples/wording/README.md). The [`wording` check](docs/profiles.md#visible-words-and-accessible-labels) tests visible words, the accessible name and the accessible description independently. The example also switches to Spanish, reloads and verifies that removing the border keeps the title.
 
+[Try the bike locker example](examples/lockers/README.md) to see how a single covered digit can make two choices look identical. The browser still finds the right button and the selected number survives a reload. The test checks that a person can read both numbers before choosing.
+
 ### Did one offline press turn into two orders?
 
 A visitor reserves a packet of basil while offline, switches to mint and edits a note. The browser announces it is online twice. One version reserves two packets. Another reserves mint. Both defects can hide behind a success message.
