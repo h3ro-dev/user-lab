@@ -1,0 +1,38 @@
+{
+  "name": "Mesa Press fault controls",
+  "revision": "1",
+  "root": "wording",
+  "ready": {"role":"heading","name":"Proof your print"},
+  "flows": {
+    "short": {
+      "title": "Detect the shortened visible border action",
+      "path": "/?fault=short",
+      "steps": [
+        {"do":"wording","id":"border-action","selector":"#border","visibleText":"Remove border","accessibleName":"Remove border"}
+      ]
+    },
+    "name": {
+      "title": "Detect the wrong accessible name on the border action",
+      "path": "/?fault=name",
+      "steps": [
+        {"do":"wording","id":"border-action","selector":"#border","visibleText":"Remove border","accessibleName":"Remove border"}
+      ]
+    },
+    "alert": {
+      "title": "Detect the English border warning on the Spanish screen",
+      "path": "/?fault=alert",
+      "steps": [
+        {"do":"tap","role":"button","name":"Español"},
+        {"do":"wording","id":"border-alert","role":"alert","visibleText":"El borde tapa parte del dibujo. Quítalo antes de imprimir."}
+      ]
+    },
+    "description": {
+      "title": "Detect the English title description on the Spanish screen",
+      "path": "/?fault=description",
+      "steps": [
+        {"do":"tap","role":"button","name":"Español"},
+        {"do":"wording","id":"title-help","selector":"#caption","accessibleName":"Título del cartel","accessibleDescription":"El título se guarda en esta pestaña."}
+      ]
+    }
+  }
+}

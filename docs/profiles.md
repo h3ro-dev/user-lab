@@ -63,6 +63,33 @@ Place the check after the screen is ready. The probe samples rendered character 
 
 The case data records the checkpoint ID and the counts of checked and covered samples. Existing failure screenshots and traces can include the page. The probe does not store sampled text, selectors, coordinates, or image data.
 
+### Visible words and accessible labels
+
+Use `wording` to check what someone can read and what the control exposes to assistive software. This example tests the button and the title field separately.
+
+```json
+[
+  {"do":"wording","id":"border-action","selector":"#border","visibleText":"Remove border","accessibleName":"Remove border"},
+  {"do":"wording","id":"title-help","selector":"#caption","accessibleName":"Título del cartel","accessibleDescription":"El título se guarda en esta pestaña."}
+]
+```
+
+Use one explicit locator and an `id` unique within the step list. Start the ID with a lowercase letter, then use lowercase letters, digits or hyphens, up to 64 characters in total. Pick at least one field to check. Omitted fields are unchecked. These steps work in scripted journeys, state checks and transition steps.
+
+| Field | What the runner checks |
+| --- | --- |
+| `visibleText` | Compares the text in view with the expected words, including case. Collapses whitespace and normalizes Unicode to NFC. |
+| `accessibleName` | Asks Playwright to check the computed name, including any associated label. |
+| `accessibleDescription` | Asks Playwright to check the computed description, including hidden help referenced by `aria-describedby`. Use `""` to require an empty description. |
+
+Wait for the screen to settle first. The step requires a single matching target and leaves the scroll position unchanged. Use a stable locator such as a test ID when testing a changing name. A missing or ambiguous target, replacement or change during observation fails the checkpoint.
+
+For visible words, the runner checks the bounds and hit target of each character cluster. It also checks a temporary screenshot crop for variation in each matched word. A uniformly blank patch fails even if a click can reach the button. Only visible text checks take that crop. This is a heuristic for ordinary HTML labels in the viewport. It does not read pixels as letters or measure contrast. A patterned overlay can fool it. Use visual checks for CSS-generated content, transformed text, icons and canvas graphics.
+
+A failed step reports `Wording` and the failed dimensions. In `results.json`, the case's `wording` array stores the ID, each requested result as a boolean and a target status when relevant. The checkpoint does not save the crop or copy expected and observed words into that record. Screenshots, traces and other steps can still contain page content.
+
+Run the [Mesa Press example](../examples/wording/README.md) to compare four deliberate faults with working journeys.
+
 ## Missions
 
 A mission states the goal and lists checks the browser can verify. An `allow` list scopes the exploration controls and defines explicit fill values. For offline mode, available unvisited choices are considered in list order. A hosted explorer can choose among available actions within the same run budget.
