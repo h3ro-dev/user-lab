@@ -111,6 +111,12 @@ Start the [Dune sound check](examples/soundcheck/README.md) with `node examples/
 
 Run `npm run soundcheck` for 30 checks in three browsers on desktop and emulated touch. They also catch a lost selection, a playback retry that queues a draft before the user presses Save, and a late save that clears text someone deliberately typed again. The [queue example](examples/soundcheck/README.md#when-did-the-browser-decide-to-save) shows why one correct server record can hide a premature write.
 
+### Does the button say what it does?
+
+A poster editor has two actions, **Remove border** and **Clear design**. When the word *border* is clipped, a browser can still find and click the correct button by its full accessible name. A person sees only *Remove*.
+
+[Compare the two screens and run the Mesa Press example](examples/wording/README.md). The [`wording` check](docs/profiles.md#visible-words-and-accessible-labels) tests visible words, the accessible name and the accessible description independently. The example also switches to Spanish, reloads and verifies that removing the border keeps the title.
+
 ### What changed in the runner
 
 Each browser context uses one route handler. Removing a simulated fault leaves any request already in progress with its original handler. Shutdown cancels held requests. A free worker takes the next visit as soon as it finishes, even when another worker is still waiting for a reply. Reports retain completed visits when a later write fails.

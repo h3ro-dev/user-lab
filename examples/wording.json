@@ -1,0 +1,74 @@
+{
+  "name": "Mesa Press",
+  "revision": "1",
+  "root": "wording",
+  "ready": {"role":"heading","name":"Proof your print"},
+  "model": {
+    "initial": "Framed",
+    "states": {
+      "Framed": {
+        "checks": [
+          {"do":"wording","id":"remove","selector":"#border","visibleText":"Remove border","accessibleName":"Remove border"}
+        ],
+        "on": {
+          "Remove the border": {
+            "to":"Plain",
+            "steps":[{"do":"tap","selector":"#border"}]
+          }
+        }
+      },
+      "Plain": {
+        "checks": [
+          {"do":"wording","id":"add","selector":"#border","visibleText":"Add border","accessibleName":"Add border"}
+        ],
+        "on": {
+          "Restore the border": {
+            "to":"Framed",
+            "steps":[
+              {"do":"tap","selector":"#border"},
+              {"do":"wording","id":"overlap","role":"alert","visibleText":"The border overlaps the artwork. Remove it before printing."}
+            ]
+          },
+          "Reopen the print": {
+            "to":"Plain",
+            "steps":[{"do":"reload","ready":{"role":"button","name":"Add border"}}]
+          }
+        }
+      }
+    }
+  },
+  "flows": {
+    "border": {
+      "title": "Remove the poster border without losing the title",
+      "steps": [
+        {"do":"fill","label":"Poster title","value":"Red River"},
+        {"do":"wording","id":"border-action","selector":"#border","visibleText":"Remove border","accessibleName":"Remove border"},
+        {"do":"wording","id":"clear-action","selector":"#clear","visibleText":"Clear design","accessibleName":"Clear design"},
+        {"do":"tap","role":"button","name":"Remove border"},
+        {"do":"reload","ready":{"role":"button","name":"Add border"}},
+        {"do":"value","label":"Poster title","value":"Red River"},
+        {"do":"wording","id":"border-gone","role":"alert","visibleText":"The artwork is clear of the border."}
+      ]
+    },
+    "language": {
+      "title": "Reopen a poster in Spanish with the correct alert and title help",
+      "steps": [
+        {"do":"tap","role":"button","name":"Español"},
+        {"do":"reload","ready":{"role":"heading","name":"Revisa tu cartel"}},
+        {"do":"wording","id":"border-alert","role":"alert","visibleText":"El borde tapa parte del dibujo. Quítalo antes de imprimir."},
+        {"do":"wording","id":"title-help","selector":"#caption","accessibleName":"Título del cartel","accessibleDescription":"El título se guarda en esta pestaña."},
+        {"do":"wording","id":"quitar-borde","selector":"#border","visibleText":"Quitar borde","accessibleName":"Quitar borde"}
+      ]
+    },
+    "clear": {
+      "title": "Clear the title and border together",
+      "steps": [
+        {"do":"fill","label":"Poster title","value":"Sunset"},
+        {"do":"tap","role":"button","name":"Clear design"},
+        {"do":"reload","ready":"#caption"},
+        {"do":"value","label":"Poster title","value":""},
+        {"do":"wording","id":"restore-border","selector":"#border","visibleText":"Add border","accessibleName":"Add border"}
+      ]
+    }
+  }
+}
