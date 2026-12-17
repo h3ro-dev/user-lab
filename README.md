@@ -109,7 +109,7 @@ Run `npm run confirmation` for 36 additional checks at a fictional [observatory 
 
 Start the [Dune sound check](examples/soundcheck/README.md) with `node examples/soundcheck/desk.mjs`. Load the low tone, switch to the high tone and start playing it. Click **Release reply**. If the delayed recording replaces the high tone, the label can still look right. User Lab compares the audio bytes and checks that playback advances.
 
-Run `npm run soundcheck` for 30 checks in three browsers on desktop and emulated touch. They also catch a lost selection, a playback retry that submits a draft, and a late save that clears text someone deliberately typed again.
+Run `npm run soundcheck` for 30 checks in three browsers on desktop and emulated touch. They also catch a lost selection, a playback retry that queues a draft before the user presses Save, and a late save that clears text someone deliberately typed again. The [queue example](examples/soundcheck/README.md#when-did-the-browser-decide-to-save) shows why one correct server record can hide a premature write.
 
 ### What changed in the runner
 

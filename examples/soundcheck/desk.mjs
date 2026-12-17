@@ -21,7 +21,7 @@ function wav(hz) {
 
 export async function startDesk({scenario = 'late-playback', mode = 'fixed'} = {}) {
   if (!['late-playback','late-list','retry-playback','late-save'].includes(scenario)) throw Error('Unknown scenario');
-  if (!['fixed','play-stale','reset-on-list','save-on-retry','clear-next'].includes(mode)) throw Error('Unknown mode');
+  if (!['fixed','play-stale','reset-on-list','save-on-retry','queue-on-retry','clear-next'].includes(mode)) throw Error('Unknown mode');
   const html = (await readFile(new URL('./desk.html', import.meta.url), 'utf8'))
     .replace('__MODE__', mode).replace('__SCENARIO__', scenario);
   const clips = new Map(tracks.map(track => [track.id,wav(track.hz)]));

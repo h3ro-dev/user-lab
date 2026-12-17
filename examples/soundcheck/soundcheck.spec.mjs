@@ -1,5 +1,6 @@
 import {expect, test} from '@playwright/test';
 import {startDesk} from './desk.mjs';
+import {observeSubmissionOrder} from '../../lib/submission-order.mjs';
 
 test.describe.configure({retries:0});
 for (const touch of [false,true]) {
@@ -146,19 +147,37 @@ for (const touch of [false,true]) {
     test('retry playback leaves the draft unsent', async ({page},testInfo) => {
       await withDesk(page,testInfo,'retry-playback',async (desk,ui,evidence) => {
         const note = 'Listen again near the dune marker';
-        await ui.draft.fill(note);
-        await ui.press('Load playback');
-        await expect(page.getByRole('alert')).toBeVisible();
-        expect(desk.observe().reads).toEqual([{id:'low',status:503}]);
-        await ui.press('Retry playback');
-        await expect(ui.playStatus).toHaveText('Low tone ready');
-        evidence.lowStartedAt = await ui.playTone('low',desk);
-        expect(desk.observe().reads).toEqual([{id:'low',status:503},{id:'low',status:200}]);
-        expect(desk.observe().postRequests, 'retrying playback cannot submit the draft').toEqual([]);
-        expect(desk.observe().notes).toEqual([]);
-        await expect(ui.history).toHaveCount(0);
-        await expect(ui.draft).toHaveValue(note);
-        await expect(ui.selected).toHaveValue('low');
+        const save = page.getByRole('button',{name:'Save note', exact:true});
+        const order = await observeSubmissionOrder(save,'note-queued');
+        try {
+          await ui.draft.fill(note);
+          await ui.press('Load playback');
+          await expect(page.getByRole('alert')).toBeVisible();
+          expect(desk.observe().reads).toEqual([{id:'low',status:503}]);
+          await ui.press('Retry playback');
+          await expect(ui.playStatus).toHaveText('Low tone ready');
+          evidence.lowStartedAt = await ui.playTone('low',desk);
+          expect(desk.observe().reads).toEqual([{id:'low',status:503},{id:'low',status:200}]);
+          evidence.beforeSave = await order.read();
+          expect(desk.observe().postRequests, 'retrying playback cannot submit the draft').toEqual([]);
+          expect(desk.observe().notes).toEqual([]);
+          await expect(ui.history).toHaveCount(0);
+          await expect(ui.draft).toHaveValue(note);
+          await expect(ui.selected).toHaveValue('low');
+
+          // The same words and one server record can hide a request already
+          // waiting in the browser. Compare queue entry with the actual press.
+          await ui.press('Save note');
+          await expect(ui.history).toHaveText([note + ' · Low tone']);
+          const {notes, postRequests} = desk.observe();
+          expect(notes).toEqual([{id:expect.stringMatching(/\S/),recordingId:'low',text:note}]);
+          expect(postRequests).toEqual(notes);
+          evidence.afterSave = await order.read();
+          expect(evidence.beforeSave, 'retrying playback cannot queue the draft').toEqual([]);
+          expect(evidence.afterSave).toEqual([{kind:'press'},{kind:'queued',id:notes[0].id}]);
+        } finally {
+          await order.dispose();
+        }
       });
     });
 

@@ -224,10 +224,20 @@
       }
     }
 
+    let queued = null;
+    function queueNote() {
+      const note = {id:crypto.randomUUID(), recordingId:select.value, text:draft.value};
+      queued = {note, sentGeneration:draftGeneration};
+      // Announce the request ID at the first decision to write. A delivery
+      // log alone can miss work waiting in memory for the next interaction.
+      document.dispatchEvent(new CustomEvent('note-queued', {detail:{id:note.id}}));
+    }
+
     async function saveNote() {
       if (save.disabled) return;
-      const note = {id:crypto.randomUUID(), recordingId:select.value, text:draft.value};
-      const sentGeneration = draftGeneration;
+      if (!queued) queueNote();
+      const {note, sentGeneration} = queued;
+      queued = null;
       saving = true;
       get('save-status').textContent = 'Waiting for confirmation';
       offerReply('late-save');
@@ -249,7 +259,11 @@
     draft.addEventListener('input', () => { draftGeneration++; updateSave(); });
     get('refresh').addEventListener('click', () => refreshList());
     load.addEventListener('click', loadPlayback);
-    retry.addEventListener('click', () => { if (mode === 'save-on-retry') saveNote(); loadPlayback(); });
+    retry.addEventListener('click', () => {
+      if (mode === 'save-on-retry') saveNote();
+      if (mode === 'queue-on-retry' && !save.disabled) queueNote();
+      loadPlayback();
+    });
     play.addEventListener('click', async () => {
       try { await player.play(); }
       catch { playError.hidden = false; }
