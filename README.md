@@ -105,6 +105,12 @@ Run `npm run recovery:outbox` for the 48 [gallery caption checks](tests/recovery
 
 Run `npm run confirmation` for 36 additional checks at a fictional [observatory equipment desk](examples/confirmation/README.md). Request a camera check, queue a tool reservation and start typing a third request. Hold each reply until the test has inspected the screen and the server history. Decline either request, refresh and recover the drafts. The last press must send the new words on a fresh key with no earlier attachment. Refresh before either reply and compare two identical requests with different files to see why the request ID matters.
 
+### Did the right recording play?
+
+Start the [Dune sound check](examples/soundcheck/README.md) with `node examples/soundcheck/desk.mjs`. Load the low tone, switch to the high tone and start playing it. Click **Release reply**. If the delayed recording replaces the high tone, the label can still look right. User Lab compares the audio bytes and checks that playback advances.
+
+Run `npm run soundcheck` for 30 checks in three browsers on desktop and emulated touch. They also catch a lost selection, a playback retry that submits a draft, and a late save that clears text someone deliberately typed again.
+
 ### What changed in the runner
 
 Each browser context uses one route handler. Removing a simulated fault leaves any request already in progress with its original handler. Shutdown cancels held requests. A free worker takes the next visit as soon as it finishes, even when another worker is still waiting for a reply. Reports retain completed visits when a later write fails.
