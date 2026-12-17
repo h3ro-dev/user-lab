@@ -1,0 +1,56 @@
+{
+  "measuredOn": "2026-12-16",
+  "windowSeconds": 300,
+  "baseline": {
+    "runsPerApp": 1,
+    "workersPerRun": 4,
+    "concurrentProducts": false
+  },
+  "fleet": {
+    "sharedRuns": 3,
+    "machines": 9,
+    "workers": 99,
+    "commandElapsedMs": [
+      289510,
+      288138,
+      296932
+    ]
+  },
+  "apps": [
+    {
+      "name": "Operations workspace",
+      "baselineVisits": 188,
+      "fleetVisitsPerRun": 1962,
+      "passingVisitsPerRun": 1962,
+      "reproducedFailuresPerRun": 0,
+      "distinctCases": 109,
+      "scenarios": 27,
+      "completeRoundsPerRun": 18,
+      "workers": 22
+    },
+    {
+      "name": "Coaching workspace",
+      "baselineVisits": 234,
+      "fleetVisitsPerRun": 2408,
+      "passingVisitsPerRun": 2408,
+      "reproducedFailuresPerRun": 0,
+      "distinctCases": 56,
+      "scenarios": 13,
+      "completeRoundsPerRun": 43,
+      "workers": 59
+    },
+    {
+      "name": "Practice diary",
+      "baselineVisits": 72,
+      "fleetVisitsPerRun": 728,
+      "passingVisitsPerRun": 624,
+      "reproducedFailuresPerRun": 104,
+      "distinctCases": 28,
+      "scenarios": 7,
+      "completeRoundsPerRun": 26,
+      "workers": 18
+    }
+  ],
+  "definition": "One visit is one complete execution of a browser case including its checks. The fleet benchmarks credit only complete rounds with all cases, matching first outcomes, and verified evidence.",
+  "scope": "Synthetic product snapshots. App builds, distribution, and initial input checks were prepared before the measured fleet commands."
+}

@@ -43,6 +43,26 @@ Use `{{input}}` for data varied by `--suite variants`. Use `inputs` to supply a 
 
 Common actions include `tap`, `click`, `fill`, `press`, `check`, `select`, `hover`, `focus`, `reload` and `back`. Common checks include `visible`, `hidden`, `text`, `value`, `url`, `checked`, `enabled`, `focused`, and `hittable`. `track` stores a nearby control’s position before an action, and `steady` checks its position afterwards.
 
+Use `firstPress` when the first physical press matters, such as opening a tab while a temporary message covers the navigation. Give the action a unique checkpoint `id`, an explicit target locator, and a `ready` locator for the visible result.
+
+```json
+{"do":"firstPress","id":"open-pickup","role":"tab","name":"Pickup","ready":{"role":"heading","name":"Pickup details"}}
+```
+
+Place the target's center in the current viewport and put the step at the point where the user would press. User Lab sends one mouse click or emulated touch at that center without scrolling or waiting for the target to become clickable. The result must come into view after the press. User Lab treats a fully transparent control or ancestor as unavailable, including one hidden by a CSS opacity filter. A result at zero opacity may fade in, and it must be visible within the viewport to count. A press delivered to a different element fails even if that element dismisses itself. The visible outcome can be on a newly navigated page.
+
+Case data records the checkpoint ID, gesture, landing category and whether the expected result appeared. The checkpoint does not store locators, coordinates or page text. Existing screenshots and traces can include the page.
+
+Use `uncoveredText` in a scripted journey when a floating button or other interactive control might obscure a specific text label. Give each checkpoint a stable `id`, and supply a `selector` that matches one element on that screen.
+
+```json
+{"do":"uncoveredText","id":"published-hours","selector":"#gallery-window"}
+```
+
+Place the check after the screen is ready. The probe samples rendered character centers in the current viewport, even when the text extends beyond the label's box. It fails when another control wins hit-testing at a sample or when no text can be sampled. The probe skips text with `pointer-events: none` and cannot detect overlays that ignore pointer input. Use a screenshot to check those cases and separate expectations for clipping, content, or readability.
+
+The case data records the checkpoint ID and the counts of checked and covered samples. Existing failure screenshots and traces can include the page. The probe does not store sampled text, selectors, coordinates, or image data.
+
 ## Missions
 
 A mission states the goal and lists checks the browser can verify. An `allow` list scopes the exploration controls and defines explicit fill values. For offline mode, available unvisited choices are considered in list order. A hosted explorer can choose among available actions within the same run budget.
@@ -111,3 +131,16 @@ The simulator prioritizes new transitions and pairs of transitions. The seed and
 ## Local HTTP load
 
 Install [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) and add a `load` array with two entries such as `{"name":"Pickup form","path":"/","contains":"Pickup note"}`. The `load` suite requires a local build folder. Configure the iteration count with `--iterations` and the virtual user count with `--vus`. Use `--p95` to give HTTP latency a budget in milliseconds.
+
+
+## Test an update during a press
+
+Use `pressDuringUpdate` from `lib/press.mjs` in a Playwright script when a slow response can move a control after the user has aimed. Set `target` to the original control and use `update` to release the held fixture response and wait for the page to render. In `observe`, return two booleans, `intended` and `wrongItem`. Check both the expected result and any unexpected change to a different item.
+
+The helper keeps the original coordinates. Use `mouse` for a held mouse press, `touch` for a held touch on Chromium, or `tap` for an emulated tap at those coordinates after the update. The returned record describes the target movement, timing, and outcome. Check recovery by letting the user see the current state and aim again. The tests use only synthetic data and emulated input.
+
+Use a read-only observation that is false for both outcomes before release. The helper rejects results that were already present when the page updated. It follows the original element if a duplicate appears and reports a null displacement if the original disappears. Delayed responses get a 350 ms observation window by default. Pass `settleMs` to tune it for the fixture. The helper never retries the gesture.
+
+```sh
+node --test tests/press.test.mjs tests/press-edge.test.mjs
+```

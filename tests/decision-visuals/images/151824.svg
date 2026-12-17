@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="260" viewBox="0 0 420 260">
+  <rect x="0" y="0" width="420" height="260" fill="#f1f5f9"/>
+  <rect x="16" y="14" width="388" height="232" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="16" y="14" width="388" height="40" rx="8" fill="#1e293b"/>
+  <rect x="16" y="42" width="388" height="12" fill="#1e293b"/>
+  <rect x="28" y="25" width="22" height="18" rx="3" fill="#334155"/>
+  <line x1="33" y1="30" x2="45" y2="30" stroke="#ffffff" stroke-width="1.8"/>
+  <line x1="33" y1="34" x2="45" y2="34" stroke="#ffffff" stroke-width="1.8"/>
+  <line x1="33" y1="38" x2="45" y2="38" stroke="#ffffff" stroke-width="1.8"/>
+  <text x="60" y="39" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Linden Ops</text>
+  <rect x="316" y="23" width="74" height="22" rx="11" fill="#d97706"/>
+  <text x="353" y="38" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Staging</text>
+  <text x="36" y="86" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Schedules</text>
+  <text x="36" y="104" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">Environment: Loading workspace metadata...</text>
+  <line x1="36" y1="116" x2="384" y2="116" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36" y="128" width="348" height="34" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="48" y="149" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#334155">Morning shift · 08:00</text>
+  <rect x="36" y="172" width="348" height="34" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="48" y="193" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#334155">Evening handoff · 17:30</text>
+  <text x="36" y="229" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#94a3b8">Navigation drawer closed</text>
+</svg>

@@ -61,16 +61,21 @@ npm run lab -- --app examples/retry.json --suite simulate --seed 42 --repeat 20 
 
 Select `--devices desktop,phone,small,tablet` and `--browsers chromium,firefox,webkit` as needed. Install the selected Playwright browser engines first. To split a large selection across CI jobs, use the same profile and options with `--shard 1/2` and `--shard 2/2`, then combine their evidence with `--merge`.
 
-## Reservation recovery demo
+## Interrupt a real browser flow
+
+Run two local examples with synthetic data. They cover a save whose reply goes missing and a chat receipt that arrives while the user is editing the next message.
 
 ```sh
 npx playwright install chromium firefox webkit
 npm run recovery
 ```
 
-Playwright forwards the first reservation to a fictional library desk and withholds the response from the browser after the server handles it. The healthy flow shows the interruption and keeps Retry reachable without scrolling, including after a reload. Retrying saves exactly one Friday reservation with the original note. A second reload verifies the saved note and record ID. The demo runs offline across desktop and phone viewports in Chromium, Firefox, and WebKit.
+The recovery suite runs 72 checks in Chromium, Firefox and WebKit across desktop and touch layouts. Some tests deliberately select faulty versions of the app. They pass only when the expected defect is observed. Neither example needs a model or API key.
 
-A passing defect case means the test caught the expected problem.
+### Reservation recovery
+
+Run `npm run recovery:reservation` to isolate the 48 reservation checks. Playwright forwards the first reservation to a fictional library desk and withholds the response from the browser after the server handles it. The healthy flow shows the interruption and keeps Retry reachable without scrolling, including after a reload. Retrying saves exactly one Friday reservation with the original note. A second reload verifies the saved note and record ID. The demo runs offline across desktop and phone viewports in Chromium, Firefox, and WebKit.
+
 
 | Seeded defect | What the test catches |
 | --- | --- |
@@ -84,6 +89,16 @@ A passing defect case means the test caught the expected problem.
 
 Each case records its checks and server observations in `test-results/recovery/`. Screenshots and viewport measurements preserve what the user sees after the interruption and again after reloading, before any retry.
 
+### Two devices and a delayed receipt
+
+Run `npm run recovery:drafts` for the 24 chat checks. [Try the two-device example](tests/recovery/drafts/README.md) to hold a reply while you attach a file or type on a second device. The test matches the receipt to a submission ID, preserves the next draft and its attachment through reload, and checks the file bytes and message history after sending. It also verifies focus and cursor position while a reply arrives.
+
+### What changed in the runner
+
+Each browser context uses one route handler. Removing a simulated fault leaves any request already in progress with its original handler. Shutdown cancels held requests. A free worker takes the next visit as soon as it finishes, even when another worker is still waiting for a reply. Reports retain completed visits when a later write fails.
+
+[Read the measurement notes](docs/browser-study.md) and run `npm run check:study` to check the published totals. The examples above run locally. The large benchmark used private synthetic app builds on a separate fleet.
+
 ## Test your app
 
 Make a JSON profile for a local build or staging origin. Start with a first usable control, a high-value journey, and a visible business outcome. If a flow can fail midway, assert what the user sees and what survives the recovery. See [app profiles](docs/profiles.md) for examples of scripted journeys, missions, input variations, and state models.
@@ -94,7 +109,7 @@ npm run lab -- --app my-profile.json --suite journeys,readiness,audit --out runs
 
 The console can create basic profiles for a URL or build directory. Add missions and scripted flows directly to the JSON. Profiles saved from the console live in `.user-lab/profiles/`.
 
-Offline exploration is the default. Select Gemini, OpenAI, Jev, or Consult for hosted exploration. Consult shares the mission, observed control labels, and pending checks with Gemini and Jev. OpenAI receives the same question on disagreement. Optional visual review with OpenAI or Jev can receive a screenshot. Use fictional data on disposable targets. See [provider configuration](docs/providers.md).
+Offline exploration is the default. Select Gemini Decision 2, OpenRouter Decisions, OpenAI, Jev, or Consult for hosted exploration. Consult shares the mission, observed control labels, and pending checks with Gemini and Jev. OpenAI receives the same question on disagreement. An optional visual reviewer receives a screenshot and a focused question. Use fictional data on disposable targets. See [provider configuration](docs/providers.md). Run `npm run visual -- --out runs/screen-examples` to render 15 fictional visual checks locally.
 
 ## Evidence and CI
 
@@ -108,8 +123,16 @@ npm run lab -- --app examples/retry.json --suite journeys --compare runs/recover
 
 A passing run establishes its stated assertions in the sampled browsers and paths. Use the coverage map to see which controls were reached, skipped, or outside the search budget. Accessibility scans and lab latency checks cover the configured rules and environment. Consult customer research for questions about how people understand and use a feature.
 
-Exit codes are `0` for pass or review, `1` for a failed, unstable, or incomplete run, `2` for setup failures, and `130` for a stopped run. Install Chromium and WebKit with `npx playwright install chromium webkit` before running `npm test`. Use `npm run calibrate` to produce a report from fictional defects deliberately inserted into the test fixture.
+Exit codes are `0` for pass or review, `1` for a failed, unstable, or incomplete run, `2` for setup failures, and `130` for a stopped run. Run `npm run browsers` to install Chromium, Firefox, and WebKit before running `npm test`. Use `npm run calibrate` to produce a report from fictional defects deliberately inserted into the test fixture.
 
-Run artifacts can contain application text, screenshots, or browser traces. Their default directories are ignored by Git. Inspect artifacts before sharing, and leave credentials in the environment or a local Playwright storage state file.
+## Timing evidence
+
+Run results record elapsed time and status for browser startup, screen readiness, actions, reloads, evidence capture, and cleanup. The report groups successful measurements by browser and viewport and counts failed measurements separately. Screen and action intervals can overlap.
+
+In a JSON journey a reload step can include a `ready` locator. That records both document readiness and when the selected control becomes visible. Code-based journeys can use `action(name, work)`, `screen(name, check)`, and `reload(check, name)` to measure specific outcomes. Use static names such as `cart.saved`.
+
+For a learned journey, `learning.observations` shows the sample count, observation budget, longest read and causes of any unavailable reads. A late confirmation or an unavailable observation alone raises a harness issue. If another expectation found a visible mismatch in the same sample, the mismatch remains a verification failure. A passing second attempt never replaces the original failure.
+
+Timing phase records contain identifiers, durations, and status. The full run bundle can also include page paths, control labels, error messages, screenshots, traces, and replay steps. Review those artifacts before sharing a bundle, and keep credentials in the environment or a local Playwright storage state file.
 
 [MIT License](LICENSE) · [Contributing](CONTRIBUTING.md)

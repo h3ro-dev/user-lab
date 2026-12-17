@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="260" viewBox="0 0 420 260">
+  <rect x="0" y="0" width="420" height="260" fill="#f1f5f9"/>
+  <rect x="20" y="14" width="380" height="232" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="36" y="42" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">Quarry Tasks · Sprint Queue</text>
+  <rect x="310" y="24" width="74" height="24" rx="12" fill="#2563eb"/>
+  <text x="347" y="40" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">2 Open</text>
+  <line x1="36" y1="56" x2="384" y2="56" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36" y="66" width="348" height="32" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="48" y="86" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1e293b">Draft release notes</text>
+  <rect x="318" y="72" width="54" height="20" rx="10" fill="#dbeafe"/>
+  <text x="345" y="86" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">Open</text>
+  <rect x="36" y="104" width="348" height="32" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="48" y="124" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1e293b">Check backup log</text>
+  <rect x="318" y="110" width="54" height="20" rx="10" fill="#dcfce7"/>
+  <text x="345" y="124" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#15803d">Done</text>
+  <rect x="36" y="142" width="348" height="32" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="48" y="162" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1e293b">Verify billing export</text>
+  <rect x="318" y="148" width="54" height="20" rx="10" fill="#dbeafe"/>
+  <text x="345" y="162" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">Open</text>
+  <rect x="36" y="180" width="348" height="32" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="48" y="200" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1e293b">Archive Q3 report</text>
+  <rect x="318" y="186" width="54" height="20" rx="10" fill="#dcfce7"/>
+  <text x="345" y="200" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#15803d">Done</text>
+  <text x="36" y="233" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b">Showing all 4 of 4 tasks</text>
+</svg>

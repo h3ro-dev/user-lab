@@ -1,0 +1,132 @@
+{
+  "schema": "visual-verification-answer-key/v1",
+  "warning": "DO NOT pass this file to evaluators or decision providers during blind evaluation.",
+  "labelCounts": {
+    "clear": 5,
+    "issue": 5,
+    "unclear": 5
+  },
+  "total": 15,
+  "items": [
+    {
+      "file": "images/100903.svg",
+      "sha256": "5d9828ce1135c4c6fde9b2ad1cf6041247fbd36b1005218ae101e74544dee29f",
+      "expected": "clear",
+      "category": "receipts",
+      "pair_group": "rcpt-01",
+      "rationale": "Full 8-char confirmation code RC-4928K7M2 is visibly intact and $28.00 + $3.50 = $31.50 matches Total."
+    },
+    {
+      "file": "images/106055.svg",
+      "sha256": "22a9e13201b9fa490daf2348c9493bae82657e7e913284754222a5bdb356cd3d",
+      "expected": "unclear",
+      "category": "receipts",
+      "pair_group": "rcpt-01",
+      "rationale": "Confirmation code and Total are still gray loading placeholders while fetching receipt details; neither clear nor issue can be confirmed."
+    },
+    {
+      "file": "images/151824.svg",
+      "sha256": "a2dd4cbe173509a7c63d0d0111d64c65bbba04a2e20fcddd5a61b1a7aa7e6d36",
+      "expected": "unclear",
+      "category": "navigation",
+      "pair_group": "nav-01",
+      "rationale": "Sidebar drawer is closed (active tab hidden) and workspace environment metadata is still loading; consistency cannot be verified."
+    },
+    {
+      "file": "images/207892.svg",
+      "sha256": "702c4a16ef550db566615f0f48a080719e152db24cd79436e8280b971f657d87",
+      "expected": "issue",
+      "category": "receipts",
+      "pair_group": "rcpt-01",
+      "rationale": "Confirmation code is truncated with ellipsis (RC-4928K7...), showing only 6 alphanumeric characters instead of 8."
+    },
+    {
+      "file": "images/308619.svg",
+      "sha256": "473bc0ddc6bfd69f83bf3a19d6442b24cb22e8afd093f4fdd7d13386a5ab6aa2",
+      "expected": "clear",
+      "category": "task_status",
+      "pair_group": "task-01",
+      "rationale": "All 4 of 4 tasks are visible with exactly 2 marked Open, matching the 2 Open header badge with no conflicting status tags."
+    },
+    {
+      "file": "images/355292.svg",
+      "sha256": "972a151daed7dc21f09dfb0fa63e4dff93b98fe27d038855f24715a440480848",
+      "expected": "issue",
+      "category": "task_status",
+      "pair_group": "task-01",
+      "rationale": "Board shows all 4 of 4 tasks with 3 marked Open, contradicting the header badge claiming 2 Open."
+    },
+    {
+      "file": "images/566968.svg",
+      "sha256": "1b771ff9cfb653464af2d08ea5d4f5a34cbfc84c1448e465afefe2435299f8c4",
+      "expected": "issue",
+      "category": "visible_vs_clipped",
+      "pair_group": "clip-01",
+      "rationale": "The lower half of the Confirm Booking button and its label text are visibly clipped underneath the fixed bottom footer bar."
+    },
+    {
+      "file": "images/653239.svg",
+      "sha256": "780751542ec69e8f7c970a79e1fc3cf93775e2d39ef2e2bbc19219f43f1edcec",
+      "expected": "clear",
+      "category": "visible_vs_clipped",
+      "pair_group": "clip-01",
+      "rationale": "Appointment time and the complete Confirm Booking button (border and label) sit cleanly above the dark bottom footer bar."
+    },
+    {
+      "file": "images/689797.svg",
+      "sha256": "dc1cb8905e3bc2c271b5175fee32bd8b1cfb9476ed78b3bb00b7f4fde4342922",
+      "expected": "issue",
+      "category": "current_vs_superseded",
+      "pair_group": "ver-01",
+      "rationale": "Header and warning banner indicate superseded v2 is open while v4 · Current is listed unselected in the sidebar."
+    },
+    {
+      "file": "images/693563.svg",
+      "sha256": "d687af7a5e5219268efc36f89ce6c2b65c5db940abf19b75a48131a6425c673e",
+      "expected": "issue",
+      "category": "navigation",
+      "pair_group": "nav-01",
+      "rationale": "Top badge says Staging and active sidebar tab is Schedules, while main panel displays Archives in Production."
+    },
+    {
+      "file": "images/735536.svg",
+      "sha256": "89523cacb6623c0208a4b9003695ec39e4cfb1470930ce71e74d11fd58647ed5",
+      "expected": "unclear",
+      "category": "visible_vs_clipped",
+      "pair_group": "clip-01",
+      "rationale": "Viewport is scrolled to the top; appointment time is visible, but Confirm Booking button and footer bar are below the captured viewport."
+    },
+    {
+      "file": "images/764611.svg",
+      "sha256": "3ddb5457bfaa70ef4f7ff7c841688168b2e2ff3db8e2f089da2a4c651698e26f",
+      "expected": "unclear",
+      "category": "current_vs_superseded",
+      "pair_group": "ver-01",
+      "rationale": "Compact reader view omits any version pill and keeps the Versions panel collapsed; impossible to verify whether the open policy is Current or superseded."
+    },
+    {
+      "file": "images/848922.svg",
+      "sha256": "12c50ac20ce1ce1b1d73025921e539d0c60225fcbd1579d50566c8369a5de023",
+      "expected": "clear",
+      "category": "current_vs_superseded",
+      "pair_group": "ver-01",
+      "rationale": "Header badge shows v4 · Current, no superseded banner is present, and v4 · Current is highlighted in the version list."
+    },
+    {
+      "file": "images/871051.svg",
+      "sha256": "84262e9b06cb004fbb3c4a054b9b0b7b70a72a2a3d9dd5b8a4ee29375c20b46c",
+      "expected": "clear",
+      "category": "navigation",
+      "pair_group": "nav-01",
+      "rationale": "Top badge (Staging), active sidebar tab (Schedules), and main panel heading/environment (Schedules / Staging) all match."
+    },
+    {
+      "file": "images/925164.svg",
+      "sha256": "6aea8f7b98866d74e965fe4d77b003cbab6b03fa94d127426611f2cc6ac0f27b",
+      "expected": "unclear",
+      "category": "task_status",
+      "pair_group": "task-01",
+      "rationale": "Header claims 4 Open across 7 tasks, but only 3 tasks are visible (2 Open, 1 Done) and 4 tasks are off-screen; true Open count could be 2..6."
+    }
+  ]
+}

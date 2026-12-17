@@ -37,6 +37,8 @@ input[type=checkbox]{accent-color:var(--accent);width:1rem;height:1rem;margin:0;
 #suite-help{margin:.63rem 0 1.05rem}
 #saved{margin:0 0 1rem}
 .providers{border-top:1px solid var(--line);margin-top:1.05rem;padding-top:1rem}
+#provider-performance{margin-top:.85rem;align-items:end}
+.provider-reuse{min-height:2.65rem}
 .consent{margin-top:.8rem;padding:.65rem .75rem;background:#293321;border-radius:7px;gap:.58rem;font-size:.83rem;color:#e5e8ca}
 .form-foot{border-top:1px solid var(--line);margin-top:1.05rem;padding-top:1rem}
 button{border:1px solid transparent;border-radius:8px;padding:.56rem .8rem;background:var(--accent);color:#16301e;cursor:pointer;font-size:.85rem;font-weight:720}
