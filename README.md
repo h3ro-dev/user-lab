@@ -117,6 +117,12 @@ A poster editor has two actions, **Remove border** and **Clear design**. When th
 
 [Compare the two screens and run the Mesa Press example](examples/wording/README.md). The [`wording` check](docs/profiles.md#visible-words-and-accessible-labels) tests visible words, the accessible name and the accessible description independently. The example also switches to Spanish, reloads and verifies that removing the border keeps the title.
 
+### Did one offline press turn into two orders?
+
+A visitor reserves a packet of basil while offline, switches to mint and edits a note. The browser announces it is online twice. One version reserves two packets. Another reserves mint. Both defects can hide behind a success message.
+
+[Try the Fernbank example](examples/reconnect/README.md) and compare the screenshots. The [`connection` action](docs/profiles.md#reconnecting-after-an-offline-press) sends both notifications in the same JavaScript turn. The tests count each kind of seed separately and check the edited note.
+
 ### What changed in the runner
 
 Each browser context uses one route handler. Removing a simulated fault leaves any request already in progress with its original handler. Shutdown cancels held requests. A free worker takes the next visit as soon as it finishes, even when another worker is still waiting for a reply. Reports retain completed visits when a later write fails.

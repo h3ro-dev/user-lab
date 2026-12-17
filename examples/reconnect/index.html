@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fernbank Seed Library</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#253a2f;--paper:#f7f5e9;--line:#c6cebc;--moss:#395743;--gold:#c98a53}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+header,main{width:min(38rem,92vw);margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line)}
+header strong{font:700 22px/1 Georgia,serif}header strong::before{content:'';display:inline-block;width:.75rem;height:.75rem;margin-right:.4rem;border-radius:70% 35%;background:var(--gold)}
+#connection{font-size:.83rem;font-weight:700}
+main{padding:1.25rem 0 2rem}
+h1{font:normal clamp(34px,8vw,52px)/1 Georgia,serif;letter-spacing:-.04em;margin:0 0 1rem}
+h2{font:normal 24px/1.2 Georgia,serif;margin:.9rem 0 .45rem}
+.choices,.counts{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+button,input{font:inherit}
+button{min-height:44px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #1b6f66;outline-offset:3px}
+.choice{display:grid;justify-items:center;gap:.5rem;width:100%;padding:.75rem;border:1px solid var(--line);border-radius:.75rem;color:inherit;background:#fffdf4;font-weight:700}
+.choice[aria-pressed=true]{outline:2px solid var(--moss);outline-offset:-2px;background:#e6edda}
+.packet{width:54px;height:64px;display:grid;place-items:center;border:1px solid #a4ae8d;border-top:5px double #859470;border-radius:3px;background:#d8dfba;transform:rotate(-5deg);box-shadow:2px 3px 0 #253a2f20}
+.packet::before{content:'';width:23px;height:28px;border-radius:80% 33%;transform:rotate(19deg);background:#5b764b;box-shadow:inset -3px -3px #3e5d36}
+[data-item=mint] .packet{transform:rotate(5deg);border-color:#8da79c;background:#c8e2d0}
+[data-item=mint] .packet::before{background:#4e8673;box-shadow:inset -3px -3px #346250}
+label{display:block;font-weight:700;font-size:.88rem}
+input{display:block;width:100%;min-height:44px;margin:.32rem 0 .75rem;padding:.5rem .65rem;border:1px solid #899581;border-radius:.4rem;color:inherit;background:#fffdf7}
+#reserve{border:0;padding:.6rem .9rem;border-radius:.4rem;color:white;background:var(--moss);font-weight:700}
+#reserve:disabled{cursor:default;background:#637667}
+#progress{min-height:1.5rem;margin:.65rem 0 0;font-size:.9rem}
+.counts{margin:0}.counts div{padding:.55rem .65rem;background:#fffdf4;border:1px solid var(--line);border-radius:.55rem}
+dt{font-size:.82rem;font-weight:700}dd{margin:0;font:normal 30px/1.05 Georgia,serif}
+@media(max-width:430px){header{padding:.8rem 0}main{padding-top:1rem}.choice{padding:.6rem}h2{margin-top:.8rem}}
+</style>
+</head>
+<body>
+<header><strong>Fernbank Seed Library</strong><span id="connection" role="status" aria-label="Connection">Online</span></header>
+<main>
+  <h1>Reserve a seed packet</h1>
+  <div class="choices" role="group" aria-label="Seeds">
+    <button type="button" class="choice" data-item="basil" aria-pressed="true"><span class="packet" aria-hidden="true"></span>Basil</button>
+    <button type="button" class="choice" data-item="mint" aria-pressed="false"><span class="packet" aria-hidden="true"></span>Mint</button>
+  </div>
+  <h2 id="selection">Selected seed: Basil</h2>
+  <label for="note">Planting note</label>
+  <input id="note" autocomplete="off">
+  <button id="reserve" type="button">Reserve one packet</button>
+  <p id="progress" role="status" aria-label="Reservation status"></p>
+  <h2>Reserved packets</h2>
+  <dl class="counts">
+    <div><dt>Basil</dt><dd id="basil-count">0</dd></div>
+    <div><dt>Mint</dt><dd id="mint-count">0</dd></div>
+  </dl>
+</main>
+<script>
+const fault = new URLSearchParams(location.search).get('fault');
+const names = {basil:'Basil',mint:'Mint'};
+const counts = {basil:0,mint:0};
+const choices = [...document.querySelectorAll('.choice')];
+const get = id => document.getElementById(id);
+let selected = 'basil', pending = null, last = '';
+
+function draw() {
+  get('connection').textContent = navigator.onLine ? 'Online' : 'Offline';
+  get('selection').textContent = 'Selected seed: ' + names[selected];
+  for (const choice of choices) choice.setAttribute('aria-pressed',String(choice.dataset.item === selected));
+  for (const item of Object.keys(counts)) get(item+'-count').textContent = counts[item];
+  get('reserve').disabled = pending !== null;
+  get('progress').textContent = pending ? 'Queued for ' + names[pending.item] + '. It will run when you reconnect.' : last;
+}
+
+function reserve(item) {
+  counts[item]++;
+  last = 'Reserved one ' + names[item] + ' packet.';
+}
+
+for (const choice of choices) choice.addEventListener('click', () => {
+  selected = choice.dataset.item;
+  draw();
+});
+get('reserve').addEventListener('click', () => {
+  if (pending) return;
+  if (navigator.onLine) reserve(selected);
+  else pending = {item:selected};
+  draw();
+});
+window.addEventListener('offline', draw);
+window.addEventListener('online', () => {
+  const action = pending;
+  if (!action) { draw(); return; }
+  // Take ownership before asynchronous work so a second event has no action.
+  if (fault !== 'duplicate') pending = null;
+  queueMicrotask(() => {
+    reserve(fault === 'retarget' ? selected : action.item);
+    pending = null;
+    draw();
+  });
+});
+draw();
+</script>
+</body>
+</html>

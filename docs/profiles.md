@@ -43,6 +43,29 @@ Use `{{input}}` for data varied by `--suite variants`. Use `inputs` to supply a 
 
 Common actions include `tap`, `click`, `fill`, `press`, `check`, `select`, `hover`, `focus`, `reload` and `back`. Common checks include `visible`, `hidden`, `text`, `value`, `url`, `checked`, `enabled`, `focused`, and `hittable`. `track` stores a nearby control’s position before an action, and `steady` checks its position afterwards.
 
+### Reconnecting after an offline press
+
+Use `connection` inside flow steps or a simulation action. Check the outcome separately. This sequence expects a single reservation even when the page gets two online notifications.
+
+```json
+[
+  {"do":"connection","online":false},
+  {"do":"tap","role":"button","name":"Reserve one packet"},
+  {"do":"text","selector":"#basil-count","value":"0"},
+  {"do":"connection","online":true,"events":2},
+  {"do":"text","selector":"#basil-count","value":"1"},
+  {"do":"text","selector":"#mint-count","value":"0"}
+]
+```
+
+Set `online` to a boolean. The optional `events` count accepts 1 (the default) or 2. Each event fires on the current window with the requested `navigator.onLine` value, even if that value has stayed the same. Two events run synchronously, before a queued microtask can clear a pending action. Returning to the original state restores the original property. Reloading creates a fresh document.
+
+These are synthetic events. Other pages, the host network and HTTP requests keep working. Use `interruptions` to exercise a failed read. A `Connection` error means the page could not report the requested state or receive the requested number of events. Each entry in `results.json` under `connections` records the requested state, the event count and how many were dispatched. Check the app’s own result to see whether it handled them correctly.
+
+[Run both the working and faulty journeys](../examples/reconnect/README.md) to see how switching an item can misdirect an earlier press.
+
+### Physical presses
+
 Use `firstPress` when the first physical press matters, such as opening a tab while a temporary message covers the navigation. Give the action a unique checkpoint `id`, an explicit target locator, and a `ready` locator for the visible result.
 
 ```json
